@@ -1,32 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import CreateProductCard from "@/components/web/admin/create-product-card";
-import { createProduct } from "@/services/adminService";
-import { toast } from "sonner";
+import { useCreateProduct } from "@/hooks/query-hooks/product/use-create-product";
 
 export interface ProductImage {
   file: File;
   preview: string;
 }
 
-export type CreateProductDataType = {
-  productName: string;
-  description: string;
-  price: number;
-  stock: number;
-  categoryId: number;
-  images: ProductImage;
-};
-
 export default function CreateProductPage() {
   const [image, setImages] = useState<ProductImage>();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const {mutate:createProduct , isPending} = useCreateProduct();
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -55,28 +46,33 @@ export default function CreateProductPage() {
       alert("Please upload at least one image.");
       return;
     }
-
-    setIsSubmitting(true);
-
-    try {
-      const formData = new FormData(event.currentTarget);
+        const formData = new FormData(event.currentTarget);
 
       formData.append("image",image.file);
 
-      const res = await createProduct(formData);
-      if(res.status===200){
-        setImages(undefined);
-        event.currentTarget.reset();
-        toast.success(res?.data?.message);
-        window.location.reload();
-      }
-      console.log("Product created successfully:", res);
-    } catch (error: any) {
-      console.log("Create product failed:", error?.response?.data?.message || error?.message);
-      toast.error(error?.response?.data?.message)
-    } finally {
-      setIsSubmitting(false);
-    }
+
+    setIsSubmitting(true);
+    createProduct(formData);
+    setIsSubmitting(false);
+    // try {
+    //   const formData = new FormData(event.currentTarget);
+
+    //   formData.append("image",image.file);
+
+    //   const res = await createProduct(formData);
+    //   if(res.status===200){
+    //     setImages(undefined);
+    //     event.currentTarget.reset();
+    //     toast.success(res?.data?.message);
+    //     window.location.reload();
+    //   }
+    //   console.log("Product created successfully:", res);
+    // } catch (error: any) {
+    //   console.log("Create product failed:", error?.response?.data?.message || error?.message);
+    //   toast.error(error?.response?.data?.message)
+    // } finally {
+    //   setIsSubmitting(false);
+    // }
   };
 
   return (

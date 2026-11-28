@@ -10,7 +10,7 @@ import BreadCrumb from "@/components/web/product-components/bread-crumb";
 import ProductCard from "@/components/web/product-components/product-card";
 import DesktopSideBar from "@/components/web/product-components/desktop-sidebar";
 import axios from "axios";
-import { ProductType } from "@/Types/home.types";
+import { ProductType } from "@/Types/product.types";
 
 import { toast } from "sonner";
 import Pagination from "@/components/web/product-components/pagination";
@@ -75,6 +75,8 @@ export default function ShopPage() {
       console.log(search)
   },[page,selectedCategory,search,price])
 
+
+  
     const fetchProducts = async (): Promise<void> => {
           
         try {

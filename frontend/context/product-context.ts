@@ -1,7 +1,7 @@
 "use client"
 
 import { pathVariablesType } from "@/services/productService";
-import { ProductType } from "@/Types/home.types";
+import { ProductType } from "@/Types/product.types";
 import { createContext } from "react";
 
 

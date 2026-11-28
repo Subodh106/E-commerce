@@ -1,5 +1,5 @@
 import { api } from "@/lib/api"
-import { ProductType } from "@/Types/home.types";
+import { ProductType } from "@/Types/product.types";
 import { searchProductType } from "@/Types/product.types"
 
 export const productApi = {
@@ -9,7 +9,7 @@ export const productApi = {
     },
     create : async(createProductProp:FormData)=>{
         const response = await api.post("/products",createProductProp);
-        return response.data.data;
+        return response.data;
     },
     getById : async(productId:number):Promise<ProductType>=>{
         const response = await api.get(`/products/${productId}`);
