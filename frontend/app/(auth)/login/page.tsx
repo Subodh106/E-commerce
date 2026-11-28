@@ -13,7 +13,7 @@ import  * as z from "zod";
 import axios from 'axios'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
-import useUser from '@/hooks/context-hooks/useUser'
+import useUser from '@/hooks/context-hooks/use-user'
 import { logIn } from '@/services/authService'
 
 

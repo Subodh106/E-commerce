@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
-import { ThemeProvider } from "@/provider/ThemeProvider";
-import UserProvider from "@/provider/UserProvider";
-import Providers from "@/provider/Providers";
+import { ThemeProvider } from "@/provider/theme-provider";
+import UserProvider from "@/provider/user-provider";
+import Providers from "@/provider/providers";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

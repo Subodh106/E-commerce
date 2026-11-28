@@ -23,7 +23,7 @@ import LoadingSpinner from "@/components/web/loading-spinner";
 import { create_Category, delete_Category, getAllCateogry } from "@/services/categoryService";
 import { toast } from "sonner";
 import { ProductType } from "@/Types/home.types";
-import { useCategories } from "@/hooks/context-hooks/useCategories";
+import { useCategories } from "@/hooks/context-hooks/use-categories";
 
 export interface Category {
   id: number;

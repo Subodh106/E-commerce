@@ -29,8 +29,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { deleteProductById} from "@/services/productService";
-import { useCategories } from "@/hooks/context-hooks/useCategories";
-import { useProducts } from "@/hooks/context-hooks/useProduct";
+import { useCategories } from "@/hooks/context-hooks/use-categories";
+import { useProducts } from "@/hooks/context-hooks/use-product";
 import { toast } from "sonner";
 import LoadingSpinner from "@/components/web/loading-spinner";
 

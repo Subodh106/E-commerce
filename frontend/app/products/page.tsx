@@ -17,7 +17,7 @@ import Pagination from "@/components/web/product-components/pagination";
 import SearchItem from "@/components/web/product-components/search";
 import FilterContent from "@/components/web/product-components/filter-content";
 import { getAllProducts } from "@/services/productService";
-import path from "path";
+import { useProducts } from "@/hooks/query-hooks/product/use-product";
 
 
 const categories = [
@@ -42,6 +42,9 @@ export default function ShopPage() {
   const[products , setProducts] = useState<ProductType[]>([]);
   const[search ,setSearch] = useState<string>("");
   const[price , setPrice] = useState<number>(500);
+  const {data} = useProducts({search,selectedCategory,price,page,direction,sortBy});
+
+  console.log("data",data);
 
   const sortedProducts = [...products].sort((a, b) => {
     if (sort === "Price: Low to High") {
