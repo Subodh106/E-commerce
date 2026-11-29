@@ -44,7 +44,7 @@ export default function ShopPage() {
   const[price , setPrice] = useState<number>(500);
   const {data} = useProducts({search,selectedCategory,price,page,direction,sortBy});
 
-  console.log("data",data);
+  console.log("datas :",data);
 
   const sortedProducts = [...products].sort((a, b) => {
     if (sort === "Price: Low to High") {
@@ -71,7 +71,7 @@ export default function ShopPage() {
   };
 
   useEffect(()=>{
-      fetchProducts();
+      // fetchProducts();
       console.log(search)
   },[page,selectedCategory,search,price])
 
