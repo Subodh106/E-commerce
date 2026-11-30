@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
+import { getBackendErrorMessage } from "@/lib/api-errors";
 
 type Address = {
   country: string;
@@ -175,21 +176,7 @@ export default function CheckoutPage() {
         router.push("/orders");
       }
     } catch (err: unknown) {
-      const message =
-        typeof err === "object" &&
-        err !== null &&
-        "response" in err &&
-        typeof err.response === "object" &&
-        err.response !== null &&
-        "data" in err.response &&
-        typeof err.response.data === "object" &&
-        err.response.data !== null &&
-        "message" in err.response.data &&
-        typeof err.response.data.message === "string"
-          ? err.response.data.message
-          : "Unable to place your order. Please try again.";
-
-      setError(message);
+      setError(getBackendErrorMessage(err, "Unable to place your order. Please try again."));
     } finally {
       setLoading(false);
     }

@@ -1,12 +1,11 @@
-"use clinet"
+"use client"
 
-import { Category } from "@/app/admin/categories/page"
-import { categoryType } from "@/services/categoryService"
+import type { CategoryType } from "@/Types/category.type"
 import { createContext } from "react"
 
 export type CategoryContextType = {
-    categories :Category[]
-     setCategories: React.Dispatch<React.SetStateAction<Category[]>>
+    categories :CategoryType[]
+     setCategories: React.Dispatch<React.SetStateAction<CategoryType[]>>
      fetchCategories :()=>void ,
     loading:boolean
 }

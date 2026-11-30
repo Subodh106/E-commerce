@@ -1,13 +1,14 @@
 "use client"
 
-import { Category } from '@/app/admin/categories/page'
+import type { CategoryType } from '@/Types/category.type'
 import { CategoryContext } from '@/context/category-context'
 import { getAllCateogry } from '@/services/categoryService'
 import React, { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { getBackendErrorMessage } from '@/lib/api-errors'
 
 export function CategoryProvider({ children }: { children: React.ReactNode }) {
-  const [categories, setCategories] = useState<Category[]>([])
+  const [categories, setCategories] = useState<CategoryType[]>([])
   const [loading , setLoading] = useState<boolean>(false);
 
   const fetchCategories = useCallback(async()=>{
@@ -15,9 +16,8 @@ export function CategoryProvider({ children }: { children: React.ReactNode }) {
       try {
         const response = await getAllCateogry();
         setCategories(response?.data?.data);
-      } catch (error:any) {
-        console.log("Error fetchiong categories",error.message);
-        toast.error(error?.response?.data?.message);
+      } catch (error:unknown) {
+        toast.error(getBackendErrorMessage(error, "Unable to load categories."));
       }finally{
         setLoading(false);
       }

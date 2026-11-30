@@ -15,6 +15,7 @@ import {
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { registerUser } from '@/services/authService'
+import { getBackendErrorMessage, getBackendValidationErrors } from '@/lib/api-errors'
 
 const SignUpPage = () => {
   const { handleSubmit, register ,setError , formState:{errors} ,reset} = useForm<z.infer<typeof SignUpUserSchema>>({
@@ -34,9 +35,20 @@ const SignUpPage = () => {
         console.log(res);
         reset();
         router.push("/home")
-    }catch(error:any){
-      setError("root",{ type:"server",message: error?.response?.data?.message || "Sign up failed"})
-      toast.error(error?.response?.data?.message || "Login failed")
+    }catch(error:unknown){
+      const message = getBackendErrorMessage(error, "Sign up failed");
+      const validationErrors = getBackendValidationErrors(error);
+      if (validationErrors?.email) {
+        setError("email", { type: "server", message: validationErrors.email });
+      }
+      if (validationErrors?.username) {
+        setError("username", { type: "server", message: validationErrors.username });
+      }
+      if (validationErrors?.password) {
+        setError("password", { type: "server", message: validationErrors.password });
+      }
+      setError("root",{ type:"server",message})
+      toast.error(message)
     }
   }
   return (
@@ -110,4 +122,3 @@ const SignUpPage = () => {
 }
 
 export default SignUpPage
-

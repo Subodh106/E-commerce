@@ -1,18 +1,11 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
-import { useCategories } from "@/hooks/context-hooks/use-categories";
+import { useCategories } from "@/hooks/query-hooks/category/use-categories";
 import { Input } from "@base-ui/react";
 import { PackagePlus } from "lucide-react";
-import { useEffect } from "react";
 
 export default function CreateProductCard() {
-  const {categories , fetchCategories} = useCategories();
-
-  console.log(categories);
-
-  useEffect(()=>{
-    fetchCategories();
-  },[fetchCategories]);
+  const { data: categories = [] } = useCategories();
 
   return (
     <Card

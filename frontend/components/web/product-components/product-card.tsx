@@ -1,4 +1,4 @@
-import { CategoryType, ProductType } from "@/Types/home.types";
+import type { ProductType } from "@/Types/home.types";
 import { Heart, Star } from "lucide-react";
 import Link from "next/link";
 
@@ -41,7 +41,7 @@ export default function ProductCard({
       {/* Info */}
       <div className="p-4">
          <p className="mb-1 text-xs text-slate-500">
-                {product.category?.categoryName}
+                {product.category?.name}
         </p>
 
         <h3 className="truncate text-sm font-semibold">
@@ -58,9 +58,9 @@ export default function ProductCard({
               size={13}
               className="fill-yellow-400 text-yellow-400"
             />
-            <span>{product.rating}</span>
+            <span>{product.rating ?? "—"}</span>
             <span className="text-slate-400">
-              ({product.reviews})
+              ({product.reviews ?? 0})
             </span>
           </div>
         </div>

@@ -23,6 +23,7 @@ import {
 import { ModeToggle } from "./mode-toggle"
 import { logoutUser } from "@/services/authService"
 import { toast } from "sonner"
+import { getBackendErrorMessage } from "@/lib/api-errors"
 
 const navItems = [
   { name: "Home", href: "/home" },
@@ -40,8 +41,8 @@ export function Navbar() {
       const res  = await logoutUser();
       toast.success(res?.data?.message)
       console.log(res);
-    } catch (error:any) {
-      console.log(error);
+    } catch (error:unknown) {
+      toast.error(getBackendErrorMessage(error, "Unable to log out."));
     }
   }
 

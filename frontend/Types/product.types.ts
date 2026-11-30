@@ -1,32 +1,47 @@
-import { CategoryType } from "./category.type"
+import type { ApiResponse } from "./api.types";
+import type { CategorySummaryType } from "./category.type";
 
-export type searchProductType = {
-    search? :string,
-    selectedCategory?:string,
-    price?:number,
-    page?:number,
-    direction?:string,
-    sortBy?:string
-}
+export type SearchProductParams = {
+    search?: string;
+    selectedCategory?: string;
+    price?: number;
+    page?: number;
+    direction?: string;
+    sortBy?: string;
+};
 
-export type createProductType = {
-    
-}
+export type searchProductType = SearchProductParams;
 
 export type ProductType = {
-    id : number,
-    productName : string ,
-    description? : string ,
-    category? : CategoryType ,
-    stock : number,
-    imageUrl : string ,
-    rating : number ,
-    price : number,
-    reviews : number,
-    created_by?:string,
-}
+    id: number;
+    productName: string;
+    description: string;
+    price: number;
+    stock: number;
+    category?: CategorySummaryType;
+    imageUrl: string;
+    publicId?: string;
+    createdBy?: {
+        id: number;
+        username: string;
+        role: "USER" | "ADMIN";
+    };
+    createdAt?: string;
+    updatedAt?: string;
+    rating?: number;
+    reviews?: number;
+};
 
-export type productResponseType = {
-    message:string,
-    product:ProductType
-}
+export type CreateProductInput = {
+    productName: string;
+    description: string;
+    price: number;
+    stock: number;
+    categoryId: number;
+    image: File;
+};
+
+export type createProductType = CreateProductInput;
+
+export type ProductApiResponse = ApiResponse<ProductType>;
+export type productResponseType = ProductApiResponse;

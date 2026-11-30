@@ -1,16 +1,14 @@
 'use client';
 
-import {useEffect, useState } from 'react';
+import { useState } from 'react';
 import LeftSection from '@/components/web/product-details-components/left-section';
 import Rightsection from '@/components/web/product-details-components/right-section';
 import { useRouter } from 'next/navigation';
 import { useParams } from 'next/navigation';
-import axios from 'axios';
-import { toast} from 'sonner';
-import { ProductType } from '@/Types/home.types';
-import { getProductById } from '@/services/productService';
-import { AddToCart } from '@/services/cartService';
 import LoadingSpinner from '@/components/web/loading-spinner';
+import { useProductById } from '@/hooks/query-hooks/product/use-product-by-id';
+import { useCreateCart } from '@/hooks/query-hooks/cart/use-create- cart';
+import Link from 'next/link';
 
 const images = [
   'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=60',
@@ -36,57 +34,34 @@ export type productDataType = {
 }
 
 export default function ProductDetails() {
-  const[productData , setProductData] = useState<ProductType>();
   const [selectedImage, setSelectedImage] = useState<number>(0);
   const [selectedColor, setSelectedColor] = useState<string>('Black');
   const [quantity, setQuantity] = useState<number>(1);
   const [activeTab, setActiveTab] = useState<string>('Description');
-  const [serverErrors , setServerErrors] = useState<string>("");
-  const [loading , setloading] = useState<boolean>(false);
-
-
   const params = useParams<{ productId: string }>();
   const productId:number =Number(params.productId);
   const router = useRouter();
+  const { data: productData, isLoading, isError } = useProductById(productId);
+  const { mutate: addCartItem, isPending: isAddingToCart } = useCreateCart();
 
-  useEffect(()=>{
-    getProductDetails();
-  },[])
+  const addToCart = () => {
+    addCartItem(
+      { productId, quantity },
+      { onSuccess: () => router.push('/cart') },
+    );
+  };
 
-  const getProductDetails = async()=>{
-    setloading(true);
-    try {
-        const res = await getProductById(productId);
-        console.log(res)
-        setProductData(res?.data?.data);
-      } catch (error:any) {
-        setServerErrors(error?.response?.data?.message)
-        toast.error(error?.response?.data?.message)
-        router.push("/products")
-      }finally{
-        setloading(false);
-      }
+  if(isLoading || isAddingToCart) return <LoadingSpinner/>
+  if (isError || !productData) {
+    return (
+      <div className="mx-auto max-w-xl py-20 text-center">
+        <p className="mb-4 text-slate-600">Unable to load this product.</p>
+        <Link href="/products" className="text-primary underline">
+          Return to products
+        </Link>
+      </div>
+    );
   }
-
-  console.log(productId);
-
-  const addToCart = async()=>{
-    try {
-    
-      console.log({productId,quantity})
-      const res = await AddToCart({ productId,quantity});
-      console.log(res.status);
-      if(res.status===201){
-        toast.success(res?.data?.message);
-        router.push('/cart')
-      }
-    } catch (error:any) {
-      setServerErrors(error?.response?.data?.message)
-      toast.error(error?.response?.data?.message);
-    } 
-  }
-  if(loading) return <LoadingSpinner/>
-  if (!productData) return <LoadingSpinner />
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 bg-white dark:bg-slate-950 text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

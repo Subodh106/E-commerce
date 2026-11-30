@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   MoreHorizontal,
@@ -28,18 +28,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { deleteProductById} from "@/services/productService";
-import { useCategories } from "@/hooks/context-hooks/use-categories";
-import { useProducts } from "@/hooks/context-hooks/use-product";
-import { toast } from "sonner";
+import { useCategories } from "@/hooks/query-hooks/category/use-categories";
+import { useProducts } from "@/hooks/query-hooks/product/use-product";
+import { useDeleteProductById } from "@/hooks/query-hooks/product/use-delete-product-by-id";
 import LoadingSpinner from "@/components/web/loading-spinner";
+import { useQueryClient } from "@tanstack/react-query";
+import { categoryKey } from "@/query-keys/categories.key";
+import { productKey } from "@/query-keys/product.key";
 
 
 export default function ProductsPage() {
   const [search, setSearch] = useState("");
   const [selectedcategory, setselectedCategory] = useState("all");
-  const {categories, fetchCategories} = useCategories();
-  const {fetchProducts ,loading,products} = useProducts();
+  const { data: categories = [], isError: categoriesError } = useCategories();
+  const { data: products = [], isLoading, isError, refetch } = useProducts({ search });
+  const deleteProductMutation = useDeleteProductById();
+  const queryClient = useQueryClient();
 
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -48,10 +52,10 @@ export default function ProductsPage() {
       const matchesSearch =
         !query ||
         product.productName.toLowerCase().includes(query) ||
-        product?.category?.categoryName.toLowerCase().includes(query);
+        product?.category?.name.toLowerCase().includes(query);
 
       const matchesCategory =
-        selectedcategory=== "all" || product.category?.categoryName === selectedcategory;
+        selectedcategory=== "all" || product.category?.name === selectedcategory;
 
       return matchesSearch && matchesCategory;
     });
@@ -68,18 +72,6 @@ export default function ProductsPage() {
   const outOfStock = products?.filter(
     (product) => product.stock === 0
   ).length;
-
-  const handleDelete = async(productId : number)=>{
-
-    try {
-      const res = await deleteProductById(productId);
-      toast.success(res?.data?.message||"Product deleted successfully");
-      window.location.reload();
-    } catch (error:any) {
-      console.log(error?.response?.data?.message);
-      toast.error(error?.response?.data?.message);
-    }
-  }
 
   const getStockStatus = (stock: number) => {
     if (stock === 0) {
@@ -105,16 +97,25 @@ export default function ProductsPage() {
     };
   };
 
-  useEffect(()=>{
-      fetchProducts({search});
-      fetchCategories();
-  
-  },[search,selectedcategory])
-
-  console.log("products :",products);
-  console.log("Categories:",categories)
-
-  if(loading) <LoadingSpinner/>
+  if(isLoading) return <LoadingSpinner/>
+  if(isError || categoriesError) {
+    return (
+      <div className="py-16 text-center text-red-600">
+        <p>Unable to load products or categories.</p>
+        <Button
+          variant="outline"
+          onClick={() => {
+            void refetch();
+            void queryClient.invalidateQueries({ queryKey: categoryKey.all });
+            void queryClient.invalidateQueries({ queryKey: productKey.all });
+          }}
+          className="mt-4"
+        >
+          Try again
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-slate-100 px-4 py-6 text-slate-950 dark:bg-slate-950 dark:text-slate-100 sm:px-6 lg:px-8">
@@ -196,7 +197,7 @@ export default function ProductsPage() {
                 </SelectItem>
 
                 {categories.map((category) => (
-                  <SelectItem key={category.id} value={category.id}>
+                  <SelectItem key={category.id} value={category.category}>
                     {category.category}
                   </SelectItem>
                 ))}
@@ -268,7 +269,7 @@ export default function ProductsPage() {
 
                         {/* Category */}
                         <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
-                          {product.category?.categoryName}
+                          {product.category?.name}
                         </td>
 
                         {/* Price */}
@@ -311,7 +312,7 @@ export default function ProductsPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              onClick={() => handleDelete(product.id)}
+                              onClick={() => deleteProductMutation.mutate(product.id)}
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
@@ -350,7 +351,7 @@ export default function ProductsPage() {
                           </h3>
 
                           <p className="mt-1 text-xs text-slate-500">
-                            {product.category?.categoryName}
+                            {product.category?.name}
                           </p>
                         </div>
 
@@ -382,7 +383,7 @@ export default function ProductsPage() {
 
                             <DropdownMenuItem
                               onClick={() =>
-                                handleDelete(product.id)
+                                deleteProductMutation.mutate(product.id)
                               }
                               className="text-red-600 dark:text-red-400"
                             >

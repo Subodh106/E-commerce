@@ -3,12 +3,12 @@ import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Heart } from 'lucide-react'
 import { Star , ShoppingCart, } from 'lucide-react'
-import { ProductType } from '@/Types/home.types'
+import type { FeaturedProductType } from '@/Types/home.types'
 
 
 
 
-const FeaturedProductCard = ({id , name  , image ,rating ,price , reviews}:ProductType) => {
+const FeaturedProductCard = ({id , name  , image ,rating ,price , reviews}:FeaturedProductType) => {
   return (
     <article className="group overflow-hidden rounded-xl border bg-card dark:bg-slate-950"
             >

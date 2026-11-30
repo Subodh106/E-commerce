@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ChevronDown,
   SlidersHorizontal,
@@ -9,14 +9,9 @@ import {
 import BreadCrumb from "@/components/web/product-components/bread-crumb";
 import ProductCard from "@/components/web/product-components/product-card";
 import DesktopSideBar from "@/components/web/product-components/desktop-sidebar";
-import axios from "axios";
-import { ProductType } from "@/Types/product.types";
-
-import { toast } from "sonner";
 import Pagination from "@/components/web/product-components/pagination";
 import SearchItem from "@/components/web/product-components/search";
 import FilterContent from "@/components/web/product-components/filter-content";
-import { getAllProducts } from "@/services/productService";
 import { useProducts } from "@/hooks/query-hooks/product/use-product";
 
 
@@ -35,16 +30,19 @@ export default function ShopPage() {
   const [sort, setSort] = useState("Newest");
   const [wishlist, setWishlist] = useState<number[]>([]);
   const [mobileFilter, setMobileFilter] = useState(false);
-  const[serverErrors ,setServerErrors] = useState();
   const[page,setPage] = useState<number>(0);
   const[direction , setDirection]=useState<string>("asc");
   const[sortBy , setSortBy] = useState<string>("price");
-  const[products , setProducts] = useState<ProductType[]>([]);
   const[search ,setSearch] = useState<string>("");
   const[price , setPrice] = useState<number>(500);
-  const {data} = useProducts({search,selectedCategory,price,page,direction,sortBy});
-
-  console.log("datas :",data);
+  const { data: products = [], isLoading, isError } = useProducts({
+    search,
+    selectedCategory: selectedCategory === "All Categories" ? undefined : selectedCategory,
+    price,
+    page,
+    direction,
+    sortBy,
+  });
 
   const sortedProducts = [...products].sort((a, b) => {
     if (sort === "Price: Low to High") {
@@ -56,7 +54,7 @@ export default function ShopPage() {
     }
 
     if (sort === "Rating") {
-      return b.rating - a.rating;
+      return (b.rating ?? 0) - (a.rating ?? 0);
     }
 
     return b.id - a.id;
@@ -70,35 +68,6 @@ export default function ShopPage() {
     );
   };
 
-  useEffect(()=>{
-      // fetchProducts();
-      console.log(search)
-  },[page,selectedCategory,search,price])
-
-
-  
-    const fetchProducts = async (): Promise<void> => {
-          
-        try {
-          const pathVaiables = {
-            search ,
-            selectedCategory,
-            price,
-            page,
-            direction,
-            sortBy
-          }
-          const res = await getAllProducts(pathVaiables)
-          if(res.status==200){
-          const result = res?.data?.data;
-          setProducts([...result]);
-          console.log(res);
-          }
-        } catch (error:any) {
-          setServerErrors(error?.response?.data);
-          toast.error(error?.response?.data);
-        }
-    };
  return (
     <main className="min-h-screen bg-white text-slate-900 dark:bg-slate-950  dark:text-zinc-100 transition-colors duration-200">
       {/* Breadcrumb */}
@@ -181,7 +150,13 @@ export default function ShopPage() {
             <SearchItem search={search} setSearch={setSearch}/>
 
           {/* Products */}
-          {sortedProducts.length > 0 ? (
+          {isLoading ? (
+            <div className="flex min-h-80 items-center justify-center">Loading products...</div>
+          ) : isError ? (
+            <div className="flex min-h-80 items-center justify-center text-red-600">
+              Unable to load products. Please try again.
+            </div>
+          ) : sortedProducts.length > 0 ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {sortedProducts.map((product) => (
                 <ProductCard

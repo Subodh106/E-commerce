@@ -10,11 +10,11 @@ import Link from 'next/link'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { SubmitHandler, useForm } from 'react-hook-form'
 import  * as z from "zod";
-import axios from 'axios'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 import useUser from '@/hooks/context-hooks/use-user'
 import { logIn } from '@/services/authService'
+import { getBackendErrorMessage, getBackendValidationErrors } from '@/lib/api-errors'
 
 
 const LoginPage = () => {
@@ -38,9 +38,17 @@ const LoginPage = () => {
         }
         reset();
         router.push("/home")
-    }catch(error:any){
-     setError("root", {type:"server",message:error?.response?.data?.message || "Login failed"})  
-     toast.error(error?.response?.data?.message || "Login failed")
+    }catch(error:unknown){
+     const message = getBackendErrorMessage(error, "Login failed");
+     const validationErrors = getBackendValidationErrors(error);
+     if (validationErrors?.email) {
+       setError("email", { type: "server", message: validationErrors.email });
+     }
+     if (validationErrors?.password) {
+       setError("password", { type: "server", message: validationErrors.password });
+     }
+     setError("root", {type:"server",message})
+     toast.error(message)
     }
   }
 

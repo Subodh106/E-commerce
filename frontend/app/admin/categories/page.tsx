@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect , useState } from "react";
+import { useState } from "react";
 import {
   FolderPlus,
   Search,
@@ -20,28 +20,19 @@ import {
 import CreateCategory from "@/components/web/admin/create-category-section";
 import LoadingSpinner from "@/components/web/loading-spinner";
 
-import { create_Category, delete_Category, getAllCateogry } from "@/services/categoryService";
 import { toast } from "sonner";
-import { ProductType } from "@/Types/home.types";
-import { useCategories } from "@/hooks/context-hooks/use-categories";
-
-export interface Category {
-  id: number;
-  category?: string;
-  products?: ProductType[];
-}
+import type { CategoryType } from "@/Types/category.type";
+import { useCategories } from "@/hooks/query-hooks/category/use-categories";
+import { useCreateCategory, useDeleteCategory } from "@/hooks/query-hooks/category/use-category-mutations";
 
 export default function CategoriesPage() {
   const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [editingCategory, setEditingCategory] = useState<CategoryType | null>(null);
   const [categoryName, setCategoryName] = useState("");
-  const {  categories, fetchCategories, loading   } = useCategories();
-
-
-  useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
+  const { data: categories = [], isLoading, isError } = useCategories();
+  const createCategoryMutation = useCreateCategory();
+  const deleteCategoryMutation = useDeleteCategory();
 
   const openCreateDialog = () => {
     setEditingCategory(null);
@@ -49,48 +40,41 @@ export default function CategoriesPage() {
     setIsDialogOpen(true);
   };
 
-  const openEditDialog = (category: Category) => {
+  const openEditDialog = (category: CategoryType) => {
     setEditingCategory(category);
+    setCategoryName(category.category);
     setIsDialogOpen(true);
   };
 
-  const deleteCategory = async(categoryId: number) => {
-    try {
-      const res = await delete_Category(categoryId);
-      if(res.status===200){
-        console.log(res?.data?.message)
-        toast.success(res?.data?.message);
-       window.location.reload();
-      }
-    } catch (error : any) {
-      console.log(error?.response?.data?.message)
-      toast.error(error?.response?.data?.message)
-    }
-  };
+  const deleteCategory = (categoryId: number) => deleteCategoryMutation.mutate(categoryId);
 
-  const createCategory = async () => {
+  const createCategory = () => {
     if (!categoryName.trim()) {
       toast.error("Category name is required");
       return;
     }
 
-    try {
-      const res = await create_Category({ category: categoryName });
-      toast.success(res?.data?.message || "Category created successfully");
-      setIsDialogOpen(false);
-      setCategoryName("");
-      window.location.reload();
-    } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message || "Failed to create category"
-      );
+    if (editingCategory) {
+      toast.error("Category editing is not supported by the backend yet.");
+      return;
     }
+
+    createCategoryMutation.mutate(
+      { category: categoryName.trim() },
+      {
+        onSuccess: () => {
+          setIsDialogOpen(false);
+          setCategoryName("");
+        },
+      },
+    );
   };
+  const filteredCategories = categories.filter((category) =>
+    category.category.toLowerCase().includes(search.trim().toLowerCase()),
+  );
 
 
-  console.log(categories)
-
-  if (categories.length==0 && loading) {
+  if (isLoading) {
     return <LoadingSpinner />;
   }
 
@@ -138,7 +122,7 @@ export default function CategoriesPage() {
                   All Categories
                 </CardTitle>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 sm:text-sm">
-                  {categories.length} categories found
+                  {filteredCategories.length} categories found
                 </p>
               </div>
             </div>
@@ -146,7 +130,11 @@ export default function CategoriesPage() {
 
           <CardContent className="p-3 sm:p-6">
             <div className="divide-y divide-slate-200 dark:divide-slate-800">
-              {categories.map((category) => (
+              {isError ? (
+                <div className="py-12 text-center text-red-600">
+                  Unable to load categories. Please try again.
+                </div>
+              ) : filteredCategories.map((category) => (
                 <div
                   key={category.id}
                   className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:py-4 transition-colors hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-lg px-2 sm:px-4"
@@ -191,7 +179,7 @@ export default function CategoriesPage() {
                 </div>
               ))}
 
-              {categories.length === 0 && (
+              {!isError && filteredCategories.length === 0 && (
                 <div className="py-12 text-center">
                   <p className="text-sm text-slate-500">No categories found.</p>
                 </div>

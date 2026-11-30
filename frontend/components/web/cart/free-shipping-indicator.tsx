@@ -1,9 +1,9 @@
-import { cart } from '@/app/cart/page'
+import type { CartItemType } from '@/Types/cart.types'
 import { Truck, Check } from 'lucide-react'
 import React from 'react'
 
 type freeShippingIndicator = {
-    cart : cart[];
+    cart : CartItemType[];
     postDiscountSubtotal:number;
     freeShippingThreshold:number;
 }

@@ -5,6 +5,7 @@ import { getAllProducts, pathVariablesType } from "@/services/productService";
 import { ProductType } from "@/Types/home.types";
 import { useCallback, useMemo, useState } from "react"
 import { toast } from "sonner";
+import { getBackendErrorMessage } from "@/lib/api-errors";
 
 export default function ProductProvider({children}:{children:React.ReactNode}){
     const[products , setProducts] = useState<ProductType[]>([]);
@@ -16,9 +17,8 @@ export default function ProductProvider({children}:{children:React.ReactNode}){
             const response = await getAllProducts(pathVariables);
             console.log(response);
             setProducts(response?.data?.data ?? []);
-        } catch (error:any) {
-            console.log("Error in fetching products",error.message)
-            toast.error(error?.response?.data?.message);
+        } catch (error:unknown) {
+            toast.error(getBackendErrorMessage(error, "Unable to load products."));
         }finally{
             setLoading(false)
         }

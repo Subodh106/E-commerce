@@ -1,4 +1,4 @@
-import { Category } from '@/app/admin/categories/page'
+import type { CategoryType } from '@/Types/category.type'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogFooter, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 export type CreateCategoryProps ={
     isDialogOpen : boolean;
     setIsDialogOpen : (value:boolean)=>void;
-    editingCategory : Category|null;
+    editingCategory : CategoryType|null;
     categoryName : string;
     setCategoryName : (value:string)=>void;
     createCategory: ()=>void;

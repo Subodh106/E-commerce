@@ -1,6 +1,7 @@
 import { api } from "@/lib/api"
+import type { AddToCartInputType } from "@/Types/cart.types";
 
-export const AddToCart = (addToCartItems:{productId:number,quantity:number})=>{
+export const AddToCart = (addToCartItems:AddToCartInputType)=>{
     console.log("cart deatils",addToCartItems)
     return api.post("/cart",addToCartItems)
 }

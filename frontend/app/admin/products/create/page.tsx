@@ -16,7 +16,6 @@ export interface ProductImage {
 
 export default function CreateProductPage() {
   const [image, setImages] = useState<ProductImage>();
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const {mutate:createProduct , isPending} = useCreateProduct();
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -51,9 +50,7 @@ export default function CreateProductPage() {
       formData.append("image",image.file);
 
 
-    setIsSubmitting(true);
     createProduct(formData);
-    setIsSubmitting(false);
     // try {
     //   const formData = new FormData(event.currentTarget);
 
@@ -169,10 +166,10 @@ export default function CreateProductPage() {
 
             <Button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isPending}
               className="w-full bg-slate-950 text-slate-100 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-slate-300 sm:w-auto"
             >
-              {isSubmitting ? "Creating..." : "Create Product"}
+              {isPending ? "Creating..." : "Create Product"}
             </Button>
           </div>
         </form>
