@@ -15,7 +15,7 @@ export function useCreateProduct(){
             toast.success(response.message)
             window.location.reload();
         },
-        onError:async(error:any)=>{
+        onError:(error:any)=>{
             toast.error(
                 error instanceof Error ? error.message:"Failed to create Product"
             );
