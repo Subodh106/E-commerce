@@ -165,10 +165,8 @@ export default function ShopPage() {
                   onChange={(e) => setSort(e.target.value)}
                   className="appearance-none rounded-lg border border-slate-300 py-2 pl-4 pr-10 text-sm  cursor-pointer"
                 >
-                  <option className="dark:bg-slate-950 dark:text-slate-300 text-slate-900">Newest</option>
-                  <option className="dark:bg-slate-950 dark:text-slate-300 text-slate-900">Price: Low to High</option>
-                  <option className="dark:bg-slate-950 dark:text-slate-300 text-slate-900">Price: High to Low</option>
-                  <option className="dark:bg-slate-950 dark:text-slate-300 text-slate-900">Rating</option>
+                  <option className="dark:bg-slate-950 dark:text-slate-300 text-slate-900" value="asc"  onClick={()=>setSortBy("price")} >Price: Low to High</option>
+                  <option className="dark:bg-slate-950 dark:text-slate-300 text-slate-900" value="des"  onClick={()=>setSortBy("price")}>Price: High to Low</option>
                 </select>
 
                 <ChevronDown
