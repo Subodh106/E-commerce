@@ -15,8 +15,12 @@ export const productApi = {
         const response = await api.get(`/products/${productId}`);
         return response.data.data;
     },
-    delete : async(productId:number)=>{
+    deleteById : async(productId:number)=>{
         const response = await api.delete(`/products/${productId}`);
+        return response.data.data;
+    },
+    delete : async()=>{
+        const response = await api.delete(`/products`);
         return response.data.data;
     }
 }
