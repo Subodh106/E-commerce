@@ -32,7 +32,10 @@ public class CartService {
 
     @Transactional
     public CartResponseDto addToCart(CartItemDto cartItemDto, Long userId) {
-        // 1. Fetch or initialize Cart
+        if (cartItemDto.getQuantity() <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than zero");
+        }
+
         Cart existedCart = cartRepository.findByUserId(userId).orElseGet(() -> {
             Cart newCart = new Cart();
             newCart.setUserId(userId);
@@ -44,44 +47,44 @@ public class CartService {
         });
         Cart savedCart = cartRepository.save(existedCart);
 
-        // 2. Fetch Product
         Product product = productRepository.findById(cartItemDto.getProductId())
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
-//        CartItem cartItemExistInCart = cartItemRepository.findByProductIdAndCart(cartItemDto.getProductId(),existedCart).orElseThrow();
+        CartItem cartItem = cartItemRepository
+                .findByProductIdAndCart(product.getId(), savedCart)
+                .orElseGet(() -> {
+                    CartItem newCartItem = new CartItem();
+                    newCartItem.setProductId(product.getId());
+                    newCartItem.setProductName(product.getProductName());
+                    newCartItem.setCategory(product.getCategory());
+                    newCartItem.setImageUrl(product.getImageUrl());
+                    newCartItem.setAdded_at(new Date());
+                    newCartItem.setCart(savedCart);
+                    return newCartItem;
+                });
 
-        // 3. Find existing CartItem if present
-
-        CartItem newCartItem = new CartItem();
-        newCartItem.setProductId(product.getId());
-        newCartItem.setProductName(product.getProductName());
-        newCartItem.setCategory(product.getCategory());
-        newCartItem.setImageUrl(product.getImageUrl());
-        newCartItem.setPrice(product.getPrice());
-        if(cartItemDto.getQuantity()>product.getStock()|| cartItemDto.getQuantity()==0){
-            throw new IllegalArgumentException("Set correct quantity");
+        long updatedQuantity = (long) cartItem.getQuantity() + cartItemDto.getQuantity();
+        if (updatedQuantity > product.getStock()) {
+            throw new IllegalArgumentException("Requested quantity exceeds available stock");
         }
-        newCartItem.setCategory(product.getCategory());
-        newCartItem.setQuantity(cartItemDto.getQuantity());
-        newCartItem.setSubTotal(product.getPrice().multiply(BigDecimal.valueOf(cartItemDto.getQuantity())));
-        newCartItem.setAdded_at(new Date());
-        newCartItem.setCart(savedCart);
-        CartItem savedCartItem =  cartItemRepository.save(newCartItem);
-        List<CartItem> existedCartItems = existedCart.getCartItems();
-        existedCartItems.add(savedCartItem);
-        existedCart.setCartItems(existedCartItems);
 
+        cartItem.setProductName(product.getProductName());
+        cartItem.setCategory(product.getCategory());
+        cartItem.setImageUrl(product.getImageUrl());
+        cartItem.setPrice(product.getPrice());
+        cartItem.setQuantity((int) updatedQuantity);
+        cartItem.setSubTotal(product.getPrice().multiply(BigDecimal.valueOf(updatedQuantity)));
+        CartItem savedCartItem = cartItemRepository.save(cartItem);
 
-        savedCartItem.setCart(savedCart);
-        // calculate total sum of cartItems
-        BigDecimal subTotal = BigDecimal.ZERO;
-        for(CartItem cartItem:existedCart.getCartItems()){
-            subTotal = subTotal.add(cartItem.getSubTotal());
+        List<CartItem> cartItems = savedCart.getCartItems();
+        if (cartItems.stream().noneMatch(item -> Objects.equals(item.getId(), savedCartItem.getId()))) {
+            cartItems.add(savedCartItem);
         }
-        savedCart.setSubTotal(subTotal);
+        savedCart.setUpdated_at(new Date());
+        savedCart.setSubTotal(cartItems.stream()
+                .map(CartItem::getSubTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
 
-
-        // 6. Save and Return
         return buildCartDto(savedCart);
     }
 

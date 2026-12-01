@@ -4,7 +4,6 @@ import com.backend.demo.Dto.Category.CategorySummaryDto;
 import com.backend.demo.Dto.Image.ImageDto;
 import com.backend.demo.Dto.Product.ProductRequestDto;
 import com.backend.demo.Dto.Product.ProductResponseDto;
-import com.backend.demo.Dto.User.UserSummaryDto;
 import com.backend.demo.Entities.Category;
 import com.backend.demo.Entities.Product;
 import com.backend.demo.Entities.User;
@@ -38,33 +37,23 @@ public class ProductService {
 
     public ProductResponseDto create(ProductRequestDto createProductDto , Long id) {
         try{
-            System.out.println("dfaf");
             Product product = new Product();
             product.setProductName(createProductDto.getProductName());
             product.setDescription(createProductDto.getDescription());
             product.setPrice(createProductDto.getPrice());
-            System.out.println("Before image upload");
             ImageDto image = imageService.upload(createProductDto.getImage());
-            System.out.println("After image upload");
             product.setImageUrl(image.getImageUrl());
             product.setPublicId(image.getPublicID());
-            System.out.println("After setting value");
             product.setStock(createProductDto.getStock());
-            System.out.println(createProductDto.getCategoryId());
-
-            System.out.println("Before cateogory");
             Category category = categoryRepository.findById(createProductDto.getCategoryId())
                     .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
             product.setCategory(category);
-            System.out.println("After category");
             User user = userRepository.findById(id)
                     .orElseThrow(() -> new ResourceNotFoundException("User not found"));
             product.setCreatedBy(user);
             product.setCreatedAt(LocalDateTime.now());
             product.setUpdatedAt(LocalDateTime.now());
-            System.out.println("Before saving");
             Product savedProduct= productRepository.save(product);
-            System.out.println("After saving");
             return buildProductResponse(savedProduct);
         }catch (Exception e){
             throw new RuntimeException(e.getMessage());
@@ -75,6 +64,14 @@ public class ProductService {
         Product savedProduct = productRepository.findById(id)
                 .orElseThrow(()-> new  EntityNotFoundException("Product not found"));
         return buildProductResponse(savedProduct);
+    }
+
+    @Transactional
+    public List<ProductResponseDto> getAllProductsForAdmin() {
+        return productRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt"))
+                .stream()
+                .map(this::buildProductResponse)
+                .toList();
     }
 
     public String  deleteProductById(Long id){
@@ -92,11 +89,7 @@ public class ProductService {
         response.setPrice(product.getPrice());
         response.setStock(product.getStock());
         response.setImageUrl(product.getImageUrl());
-        response.setPublicId(product.getPublicId());
         response.setCategory(new CategorySummaryDto(product.getCategory().getId(),product.getCategory().getName()));
-        response.setCreatedBy(new UserSummaryDto(product.getCreatedBy().getId(),product.getCreatedBy().getUsername() ,product.getCreatedBy().getRole()));
-        response.setCreatedAt(product.getCreatedAt());
-        response.setUpdatedAt(product.getUpdatedAt());
 
         return response;
     }
@@ -153,9 +146,14 @@ public class ProductService {
         Specification<Product> specification = Specification.where(ProductSpecification.hasName(search))
                 .and(ProductSpecification.hasCategory(category))
                 .and(ProductSpecification.hasMinPrice(minPrice))
-                .and(ProductSpecification.hasMinPrice(maxPrice));
-        String sortProperty = (sortBy!=null && !sortBy.isBlank()?sortBy:"id");
-        Sort sort = direction.isBlank()&& direction.equalsIgnoreCase("asc")?Sort.by(sortProperty).ascending():Sort.by(sortProperty).descending();
+                .and(ProductSpecification.hasMaxPrice(maxPrice));
+        String sortProperty = switch (sortBy == null ? "" : sortBy) {
+            case "price", "productName", "createdAt" -> sortBy;
+            default -> "id";
+        };
+        Sort sort = "asc".equalsIgnoreCase(direction)
+                ? Sort.by(sortProperty).ascending()
+                : Sort.by(sortProperty).descending();
         Pageable pageable = PageRequest.of(page,size,sort);
         Page<Product> productPage = productRepository.findAll(specification , pageable);
         return productPage.map(this::buildProductResponse).getContent();

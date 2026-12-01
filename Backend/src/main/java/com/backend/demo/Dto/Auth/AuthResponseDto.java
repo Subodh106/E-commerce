@@ -17,7 +17,7 @@ public class AuthResponseDto {
 
 
 
-    public void setUser(Long id, String username, String email) {
-        this.user = new UserResponseDto(id,username,email,Role.USER);
+    public void setUser(Long id, String username, String email, Role role) {
+        this.user = new UserResponseDto(id, username, email, role);
     }
 }

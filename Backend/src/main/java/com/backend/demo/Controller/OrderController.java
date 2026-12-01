@@ -3,10 +3,10 @@ package com.backend.demo.Controller;
 import com.backend.demo.Common.ApiResponse;
 import com.backend.demo.Dto.Order.OrderDto;
 import com.backend.demo.Dto.Order.OrderResponse;
-import com.backend.demo.Entities.OrderStatus;
 import com.backend.demo.Security.CustomUserPrincipal;
 import com.backend.demo.Service.OrderService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,8 +16,9 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/order")
+@RequiredArgsConstructor
 public class OrderController {
-    private OrderService orderService;
+    private final OrderService orderService;
     @PostMapping
     public ResponseEntity<ApiResponse<OrderResponse>> placeOrder(@AuthenticationPrincipal CustomUserPrincipal customUserPrincipal, @RequestBody @Valid OrderDto orderDto ){
         Long userId = customUserPrincipal.getId();

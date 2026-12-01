@@ -13,7 +13,7 @@ public class ProductSpecification {
             }
             return cb.like(
                     cb.lower(root.get("productName")),
-                   search.toLowerCase()
+                    "%" + search.trim().toLowerCase() + "%"
             );
         };
 
@@ -45,7 +45,7 @@ public class ProductSpecification {
         return(root , query , cb)-> {
 
             if(max == null){
-                cb.conjunction();
+                return cb.conjunction();
             }
             return cb.lessThanOrEqualTo(
                     root.get("price"),
@@ -54,4 +54,3 @@ public class ProductSpecification {
         };
     }
 }
-

@@ -8,9 +8,9 @@ import lombok.Setter;
 @Getter
 @Setter
 @AllArgsConstructor
-public class UserDto {
+public class AdminUserResponse {
     private Long id;
-    private String name;
+    private String username;
     private String email;
     private Role role;
 }

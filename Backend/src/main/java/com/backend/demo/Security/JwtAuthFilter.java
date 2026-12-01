@@ -1,5 +1,7 @@
 package com.backend.demo.Security;
 
+import com.backend.demo.Entities.User;
+import com.backend.demo.Repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -15,15 +17,16 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.List;
 
 
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
-    public JwtAuthFilter(JwtService jwtService) {
+    public JwtAuthFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -33,7 +36,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain)
             throws ServletException, IOException {
 
-        System.out.println("Outside");
         final Cookie[] cookies = request.getCookies();
 
         String jwts = null;
@@ -47,7 +49,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         for(Cookie cookie : cookies){
             if("token".equals(cookie.getName())) {
                 jwts = cookie.getValue();
-                System.out.println(jwts);
                 break;
             }
         }
@@ -56,26 +57,30 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
         try {
-            System.out.println("Inside chain");
             Claims claims = jwtService.extractAllClaims(jwts);
             Long userID = Long.valueOf(claims.getSubject());
             if (SecurityContextHolder.getContext().getAuthentication() == null
             ) {
                 if (jwtService.isTokenValid(jwts)) {
-                    CustomUserPrincipal principal = new CustomUserPrincipal(userID);
-                    Authentication auth = new UsernamePasswordAuthenticationToken(principal, null, List.of());
+                    User user = userRepository.findById(userID).orElse(null);
+                    if (user == null) {
+                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "User not found");
+                        return;
+                    }
+                    CustomUserPrincipal principal = new CustomUserPrincipal(userID, user.getRole());
+                    Authentication auth = new UsernamePasswordAuthenticationToken(
+                            principal, null, principal.getAuthorities());
                     SecurityContextHolder.getContext().setAuthentication(auth);
                 }
             }
 
         } catch (Exception ex) {
             SecurityContextHolder.clearContext();
-           response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "jwt authorization failed: ");
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "jwt authorization failed: ");
+            return;
         }
 
-        System.out.println("After chain");
         filterChain.doFilter(request, response);
-        System.out.println("Return chain");
     }
 
 

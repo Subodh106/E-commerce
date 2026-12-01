@@ -61,11 +61,11 @@ public class Order {
     @Embedded
     @AttributeOverrides({
             @AttributeOverride(
-                    name="full_name",
+                    name="fullName",
                     column = @Column(name = "billingFullName")
             ),
             @AttributeOverride(
-                    name="phone_number",
+                    name="phoneNumber",
                     column = @Column(name = "billingPhoneNumber")
             ),
             @AttributeOverride(
@@ -77,7 +77,7 @@ public class Order {
                     column = @Column(name="billingStreet")
             ),
             @AttributeOverride(
-                    name="postal_code",
+                    name = "postalCode",
                     column = @Column(name = "billingPostalCode")
             )
     }
@@ -87,4 +87,3 @@ public class Order {
     private Date updateAt;
 
 }
-

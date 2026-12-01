@@ -15,4 +15,6 @@ import java.util.Optional;
 public interface ProductRepository extends JpaRepository<Product, Long> , JpaSpecificationExecutor<Product> {
   Page<Product> findAll(@NonNull Specification<Product> specification, @NonNull Pageable pageable);
   Optional<List<Product>> findAllByCategoryId(Long categoryId);
+  long countByStockLessThanEqual(int stock);
+  long countByCategory_Id(Long categoryId);
 }

@@ -13,5 +13,7 @@ public class CategorySummaryDto {
     private String name;
 
     public CategorySummaryDto(Long id, String name) {
+        this.id = id;
+        this.name = name;
     }
 }

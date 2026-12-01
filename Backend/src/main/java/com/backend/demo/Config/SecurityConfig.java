@@ -29,9 +29,22 @@ public class SecurityConfig {
         httpSecurity
                     .cors(httpSecurityCorsConfigurer -> httpSecurityCorsConfigurer.configurationSource(corsConfigurationSource))
                     .csrf(AbstractHttpConfigurer::disable)
-                    .authorizeHttpRequests(auth-> auth.requestMatchers("/api/v1/auth/**").permitAll()
-                            .requestMatchers("/api/v1/auth/logout").authenticated()
+                    .authorizeHttpRequests(auth-> auth.requestMatchers(HttpMethod.POST,
+                                    "/api/v1/auth/user/register",
+                                    "/api/v1/auth/user/login",
+                                    "/api/v1/auth/admin/login").permitAll()
+                            .requestMatchers("/api/v1/auth/user/logout", "/api/v1/me").authenticated()
+                            .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.GET, "/api/v1/home").permitAll()
                             .requestMatchers(HttpMethod.GET ,"/api/v1/products","/api/v1/products/**").permitAll()
+                            .requestMatchers(HttpMethod.POST, "/api/v1/products", "/api/v1/products/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/v1/products", "/api/v1/products/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PATCH, "/api/v1/products", "/api/v1/products/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.DELETE, "/api/v1/products", "/api/v1/products/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.POST, "/api/v1/category", "/api/v1/category/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PUT, "/api/v1/category", "/api/v1/category/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.PATCH, "/api/v1/category", "/api/v1/category/**").hasRole("ADMIN")
+                            .requestMatchers(HttpMethod.DELETE, "/api/v1/category", "/api/v1/category/**").hasRole("ADMIN")
                             .requestMatchers("/api/v1/category/**").authenticated()
                             .anyRequest().authenticated()
                         );

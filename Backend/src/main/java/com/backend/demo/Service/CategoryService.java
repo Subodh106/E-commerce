@@ -4,7 +4,6 @@ import com.backend.demo.Dto.Category.CategoryDto;
 import com.backend.demo.Dto.Category.CategoryResponseDto;
 import com.backend.demo.Dto.Category.CategorySummaryDto;
 import com.backend.demo.Dto.Product.ProductResponseDto;
-import com.backend.demo.Dto.User.UserSummaryDto;
 import com.backend.demo.Entities.Category;
 import com.backend.demo.Entities.Product;
 import com.backend.demo.Exception.Custom.ResourceNotFoundException;
@@ -68,11 +67,7 @@ public class CategoryService {
         response.setPrice(product.getPrice());
         response.setStock(product.getStock());
         response.setImageUrl(product.getImageUrl());
-        response.setPublicId(product.getPublicId());
         response.setCategory(new CategorySummaryDto(product.getCategory().getId(),product.getCategory().getName()));
-        response.setCreatedBy(new UserSummaryDto(product.getCreatedBy().getId(),product.getCreatedBy().getUsername() ,product.getCreatedBy().getRole()));
-        response.setCreatedAt(product.getCreatedAt());
-        response.setUpdatedAt(product.getUpdatedAt());
 
         return response;
     }

@@ -1,28 +1,36 @@
 package com.backend.demo.Service;
 
 import com.backend.demo.Dto.Category.CategorySummaryDto;
+import com.backend.demo.Dto.Address.AddressDto;
 import com.backend.demo.Dto.Order.OrderDto;
 import com.backend.demo.Dto.Order.OrderItemResponseDto;
 import com.backend.demo.Dto.Order.OrderResponse;
 import com.backend.demo.Entities.*;
 import com.backend.demo.Exception.Custom.ResourceNotFoundException;
+import com.backend.demo.Repository.CartRepository;
 import com.backend.demo.Repository.CartItemRepository;
 import com.backend.demo.Repository.OrderItemRepository;
 import com.backend.demo.Repository.OrderRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class OrderService {
 
+    private final CartRepository cartRepository;
     private final CartItemRepository cartItemRepository;
     private final OrderItemRepository orderItemRepository;
     private final OrderRepository orderRepository;
@@ -30,20 +38,43 @@ public class OrderService {
 
     @Transactional
     public OrderResponse placeOrder(OrderDto orderDto, Long userId){
+        if (orderDto.getCartItemId() == null || orderDto.getCartItemId().length == 0
+                || Arrays.stream(orderDto.getCartItemId()).anyMatch(Objects::isNull)) {
+            throw new IllegalArgumentException("Select at least one valid cart item");
+        }
+        List<Long> requestedItemIds = List.of(orderDto.getCartItemId());
+        if (new HashSet<>(requestedItemIds).size() != requestedItemIds.size()) {
+            throw new IllegalArgumentException("Cart item IDs must not contain duplicates");
+        }
+
+        Cart cart = cartRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Cart not found"));
+        List<CartItem> selectedCartItems = cartItemRepository.findAllByIdInAndCart(requestedItemIds, cart);
+        if (selectedCartItems.size() != requestedItemIds.size()) {
+            throw new ResourceNotFoundException("One or more selected cart items were not found");
+        }
+
         Order order = new Order();
         List<OrderItem> orderItemList = new ArrayList<>();
         order.setCustomerId(userId);
-        order.setOrderDate(new Date());
+        Date now = new Date();
+        order.setOrderDate(now);
+        order.setUpdateAt(now);
         order.setOrderStatus(OrderStatus.Pending);
+        order.setPaymentType(PaymentType.Cash);
+        order.setTrackingNumber("TRK-" + UUID.randomUUID().toString().replace("-", "").toUpperCase(Locale.ROOT));
         order.setOrderItem(orderItemList);
 
+        AddressDto billingAddressDto = orderDto.isSameBillingAsShipping()
+                ? orderDto.getShippingAddress()
+                : orderDto.getBillingAddress();
         Address billingAddress = new Address();
 
-        billingAddress.setFullName(orderDto.getBillingAddress().getFullName());
-        billingAddress.setPhoneNumber(orderDto.getBillingAddress().getPhoneNumber());
-        billingAddress.setCity(orderDto.getBillingAddress().getCity());
-        billingAddress.setStreet(orderDto.getBillingAddress().getStreet());
-        billingAddress.setPostalCode(orderDto.getBillingAddress().getPostalCode());
+        billingAddress.setFullName(billingAddressDto.getFullName());
+        billingAddress.setPhoneNumber(billingAddressDto.getPhoneNumber());
+        billingAddress.setCity(billingAddressDto.getCity());
+        billingAddress.setStreet(billingAddressDto.getStreet());
+        billingAddress.setPostalCode(billingAddressDto.getPostalCode());
 
         order.setBillingAddress(billingAddress);
 
@@ -59,28 +90,29 @@ public class OrderService {
 
         Order savedOrder = orderRepository.save(order);
 
-        for(Long cartItemId:orderDto.getCartItemId()) {
-            CartItem cartItem = cartItemRepository.findById(cartItemId)
-                .orElseThrow(() -> new ResourceNotFoundException("CartItem not found"));
+        BigDecimal subtotal = BigDecimal.ZERO;
+        for(CartItem cartItem:selectedCartItems) {
             OrderItem orderItems = new OrderItem();
             orderItems.setProductId(cartItem.getProductId());
             orderItems.setQuantity(cartItem.getQuantity());
             orderItems.setPrice(cartItem.getPrice());
             orderItems.setCategory(cartItem.getCategory());
             orderItems.setOrderId(savedOrder);
+            orderItems.setCreatedAt(now);
+            orderItems.setUpdatedAt(now);
             orderItemList.add(orderItems);
             orderItemRepository.save(orderItems);
+            subtotal = subtotal.add(cartItem.getPrice().multiply(BigDecimal.valueOf(cartItem.getQuantity())));
         }
 
-        // calculate total_amount
-        BigDecimal total_amount = BigDecimal.ZERO;
-        for(OrderItem orderItem1:orderItemList){
-            BigDecimal sub_total = orderItem1.getPrice().multiply(BigDecimal.valueOf(orderItem1.getQuantity()));
-            order.setSubTotal(sub_total);
-            total_amount = total_amount.add(sub_total);
-        }
-        order.setTotalAmount(total_amount);
+        order.setSubTotal(subtotal);
+        order.setTotalAmount(subtotal);
 
+        cart.getCartItems().removeAll(selectedCartItems);
+        cart.setSubTotal(cart.getCartItems().stream()
+                .map(item -> item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+        cart.setUpdated_at(now);
 
         return buildOrderResponse(order);
     }
@@ -104,6 +136,24 @@ public class OrderService {
         }
         return orderResponseList;
     }
+
+    @Transactional
+    public List<OrderResponse> getAllOrdersForAdmin() {
+        return orderRepository.findAll(Sort.by(Sort.Direction.DESC, "orderDate"))
+                .stream()
+                .map(this::buildOrderResponse)
+                .toList();
+    }
+
+    @Transactional
+    public OrderResponse updateOrderStatus(Long orderId, OrderStatus status) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
+        order.setOrderStatus(status);
+        order.setUpdateAt(new Date());
+        return buildOrderResponse(order);
+    }
+
     private OrderResponse buildOrderResponse(Order order){
         OrderResponse orderResponse = new OrderResponse();
         orderResponse.setId(order.getId());
@@ -118,7 +168,7 @@ public class OrderService {
             OrderItemResponseDto orderItemResponse = new OrderItemResponseDto();
             orderItemResponse.setId(orderItem.getId());
 
-            orderItemResponse.setOrderId(orderItem.getId());
+            orderItemResponse.setOrderId(orderItem.getOrderId().getId());
             orderItemResponse.setProductId(orderItem.getProductId());
             orderItemResponse.setQuantity(orderItem.getQuantity());
             CategorySummaryDto categorySummaryDto = new CategorySummaryDto();
@@ -127,6 +177,7 @@ public class OrderService {
             orderItemResponse.setCategory(categorySummaryDto);
             orderItemResponse.setPrice(orderItem.getPrice());
             orderItemResponse.setCreatedAt(orderItem.getCreatedAt());
+            orderItemResponse.setUpdateAt(orderItem.getUpdatedAt());
             orderItemResponseList.add(orderItemResponse);
         }
         orderResponse.setOrderItem(orderItemResponseList);

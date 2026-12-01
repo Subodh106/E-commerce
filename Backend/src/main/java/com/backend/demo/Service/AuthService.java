@@ -6,7 +6,6 @@ import com.backend.demo.Dto.Auth.RegisterUserDto;
 import com.backend.demo.Entities.Role;
 import com.backend.demo.Entities.User;
 import com.backend.demo.Exception.Custom.InvalidCredentialsException;
-import com.backend.demo.Exception.Custom.ResourceNotFoundException;
 import com.backend.demo.Exception.Custom.DuplicatedValueException;
 import com.backend.demo.Repository.UserRepository;
 import com.backend.demo.Security.JwtService;
@@ -40,10 +39,11 @@ public class AuthService {
        return buildAuthResponse(savedUser ,token);
     }
 
-    public AuthResponseDto loginUser(LoginUserDto loginUserDto){
-        User user = userRepository.findByEmail(loginUserDto.getEmail()).orElseThrow(()->new ResourceNotFoundException("User doesn't exist"));
+    public AuthResponseDto loginUser(LoginUserDto loginUserDto, Role requiredRole){
+        User user = userRepository.findByEmail(loginUserDto.getEmail())
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid credentials"));
         boolean isPasswordValid = passwordEncoder.matches(loginUserDto.getPassword(),user.getPassword());
-        if(!isPasswordValid) {
+        if(!isPasswordValid || user.getRole() != requiredRole) {
             throw new InvalidCredentialsException("Invalid credentials");
         }
         String token = jwtService.generateJwtToken(user.getId());
@@ -56,7 +56,8 @@ public class AuthService {
         response.setUser(
                 user.getId(),
                 user.getUsername(),
-                user.getEmail()
+                user.getEmail(),
+                user.getRole()
         );
         return response;
     }

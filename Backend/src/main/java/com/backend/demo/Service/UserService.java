@@ -15,7 +15,7 @@ public class UserService {
 
     public UserResponseDto getMe(Long id){
         User user = userRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found"));
-        return new UserResponseDto(user.getId(),user.getEmail(),user.getUsername(),user.getRole());
+        return new UserResponseDto(user.getId(), user.getUsername(), user.getEmail(), user.getRole());
     }
 
 }

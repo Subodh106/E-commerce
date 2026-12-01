@@ -8,6 +8,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 
@@ -17,14 +18,21 @@ import java.util.Date;
 
 @Service
 public class JwtService {
+    @Value("${app.jwt.secret}")
+    private String jwtSecret;
 
-    private SecretKey getKey(){
-        String jwtSecret = "dsfsdfsfsdfsdfsdfsdfsdfsd";
-        return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_16));
+    @Value("${app.jwt.expiration-ms}")
+    private long expirationMillis;
+
+    private SecretKey getKey() {
+        byte[] secretBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
+        if (secretBytes.length < 32) {
+            throw new IllegalStateException("APP_JWT_SECRET must contain at least 32 bytes");
+        }
+        return Keys.hmacShaKeyFor(secretBytes);
     }
 
     public String generateJwtToken(Long id ){
-        long expirationMillis = 1000L * 60*60*60*24;
         return  Jwts.builder()
                 .subject(String.valueOf(id))
                 .issuedAt(new Date())
