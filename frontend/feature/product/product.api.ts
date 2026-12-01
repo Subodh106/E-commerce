@@ -1,6 +1,6 @@
 import { api } from "@/lib/api"
 import type { ApiResponse } from "@/Types/api.types";
-import type { ProductType, SearchProductParams } from "@/Types/product.types";
+import type { ProductType, SearchProductParams, UpdateProductInput } from "@/Types/product.types";
 
 export const productApi = {
     getAll : async(searchProductProp:SearchProductParams):Promise<ProductType[]>=>{
@@ -24,6 +24,10 @@ export const productApi = {
     },
     deleteById : async(productId:number):Promise<ApiResponse<null>>=>{
         const response = await api.delete<ApiResponse<null>>(`/products/${productId}`);
+        return response.data;
+    },
+    update: async(productId: number, input: UpdateProductInput): Promise<ApiResponse<ProductType>> => {
+        const response = await api.patch<ApiResponse<ProductType>>(`/products/${productId}`, input);
         return response.data;
     }
 }

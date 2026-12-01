@@ -5,13 +5,15 @@ const DesktopSideBar = ({
   selectedCategory,
   setSelectedCategory,
   price ,
-  setPrice
+  setPrice,
+  onClearFilters,
 }: {
   categories :string[] ,
   selectedCategory: string;
   setSelectedCategory: (category: string) => void;
   price : number;
   setPrice:(price:number)=>void;
+  onClearFilters: () => void;
 }) => {
   return (
     <aside className="hidden w-64 shrink-0 rounded-xl border border-slate-200 p-5 lg:block">
@@ -21,7 +23,7 @@ const DesktopSideBar = ({
         setSelectedCategory={setSelectedCategory}
         price = {price}
         setPrice = {setPrice}
-        
+        onClearFilters={onClearFilters}
       />
     </aside>
   );

@@ -1,16 +1,15 @@
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { ChevronRight, ShieldCheck, Lock } from 'lucide-react'
-import Link from 'next/link'
 
 export type OrderSummaryCard = {
     subTotal : number;
     isCheckingOut : boolean;
+    selectedItemCount: number;
     handleCheckOutProcess : ()=>void;
 
 }
 
-export default function OrderSummaryCard({subTotal , isCheckingOut , handleCheckOutProcess}:OrderSummaryCard) {
+export default function OrderSummaryCard({subTotal , isCheckingOut , selectedItemCount, handleCheckOutProcess}:OrderSummaryCard) {
   return (
        <div className="lg:col-span-4 space-y-6">
               <div className="bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
@@ -29,7 +28,7 @@ export default function OrderSummaryCard({subTotal , isCheckingOut , handleCheck
                 {/* CHECKOUT BUTTON */}
                 <Button
                   onClick={handleCheckOutProcess}
-                  disabled={isCheckingOut}
+                  disabled={isCheckingOut || selectedItemCount === 0}
                   variant="default"
                   className="w-full mt-6 py-6 text-base font-semibold rounded-xl shadow-md gap-2"
                 >
@@ -40,11 +39,13 @@ export default function OrderSummaryCard({subTotal , isCheckingOut , handleCheck
                     </>
                   ) : (
                     <>
-                      <Link href="/checkout" className='flex justify-center items-center gap-2'>
-                        <Lock className="w-4 h-4" />
-                        <span>Proceed to Checkout</span>
-                        <ChevronRight className="w-4 h-4" />
-                      </Link>
+                      <Lock className="w-4 h-4" />
+                      <span>
+                        {selectedItemCount === 0
+                          ? "Select items to checkout"
+                          : `Checkout ${selectedItemCount} selected ${selectedItemCount === 1 ? "item" : "items"}`}
+                      </span>
+                      <ChevronRight className="w-4 h-4" />
                     </>
                   )}
                 </Button>

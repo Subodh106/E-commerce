@@ -1,5 +1,7 @@
 import type { CartItemType } from '@/Types/cart.types'
+import Image from "next/image"
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Badge, Trash2, Minus, Plus, X, ArrowLeft, AlertCircle } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
@@ -8,14 +10,18 @@ import { useCartMutations } from '@/hooks/query-hooks/cart/use-cart-mutations'
 export type ListItems = {
     cart : CartItemType[];
     totalItemCount : number;
-    clearCart : ()=>void
+    clearCart : ()=>void;
+    selectedCartItemIds: number[];
+    onToggleItemSelection: (cartItemId: number, isSelected: boolean) => void;
 }
 
 export default function ListItems(
     {
         cart,
         totalItemCount,
-        clearCart
+        clearCart,
+        selectedCartItemIds,
+        onToggleItemSelection,
     }
     :ListItems
 ) {
@@ -74,9 +80,16 @@ export default function ListItems(
                           {/* Product Details */}
                           <td className="py-4 px-6">
                             <div className="flex items-center gap-4">
-                              <img
+                              <Checkbox
+                                aria-label={`Select ${item.productName} for checkout`}
+                                checked={selectedCartItemIds.includes(item.id)}
+                                onCheckedChange={(checked) => onToggleItemSelection(item.id, checked === true)}
+                              />
+                              <Image
                                 src={item.imageUrl}
                                 alt={item.productName}
+                                width={64}
+                                height={64}
                                 className="w-16 h-16 rounded-xl object-cover bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shrink-0"
                               />
                               <div>
@@ -150,9 +163,17 @@ export default function ListItems(
                   {cart.map((item) => (
                     <div key={item.id} className="p-4 space-y-3">
                       <div className="flex gap-3">
-                        <img
+                        <Checkbox
+                          aria-label={`Select ${item.productName} for checkout`}
+                          checked={selectedCartItemIds.includes(item.id)}
+                          onCheckedChange={(checked) => onToggleItemSelection(item.id, checked === true)}
+                          className="mt-1"
+                        />
+                        <Image
                           src={item.imageUrl}
                           alt={item.productName}
+                          width={80}
+                          height={80}
                           className="w-20 h-20 rounded-xl object-cover bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 shrink-0"
                         />
                         <div className="flex-1 min-w-0">
@@ -185,8 +206,7 @@ export default function ListItems(
                         <div className="flex items-center border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden bg-slate-50 dark:bg-slate-950 p-0.5">
                           <Button
                             variant="ghost"
-                           
-                            // onClick={() => updateQuantity(item.id, -1)}
+                            onClick={() => decreaseQuantity(item.id)}
                             className="h-7 w-7"
                           >
                             <Minus className="w-3.5 h-3.5" />
@@ -196,8 +216,7 @@ export default function ListItems(
                           </span>
                           <Button
                             variant="ghost"
-                            
-                            // onClick={() => updateQuantity(item.id, 1)}
+                            onClick={() => increaseQuantity(item.id)}
                             className="h-7 w-7"
                           >
                             <Plus className="w-3.5 h-3.5" />

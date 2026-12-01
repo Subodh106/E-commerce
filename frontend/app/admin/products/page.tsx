@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -29,26 +30,32 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useCategories } from "@/hooks/query-hooks/category/use-categories";
-import { useProducts } from "@/hooks/query-hooks/product/use-product";
+import { useAdminProducts } from "@/hooks/query-hooks/admin/use-admin-products";
 import { useDeleteProductById } from "@/hooks/query-hooks/product/use-delete-product-by-id";
 import LoadingSpinner from "@/components/web/loading-spinner";
 import { useQueryClient } from "@tanstack/react-query";
 import { categoryKey } from "@/query-keys/categories.key";
-import { productKey } from "@/query-keys/product.key";
+import { adminKey } from "@/query-keys/admin.key";
 
 
 export default function ProductsPage() {
   const [search, setSearch] = useState("");
   const [selectedcategory, setselectedCategory] = useState("all");
   const { data: categories = [], isError: categoriesError } = useCategories();
-  const { data: products = [], isLoading, isError, refetch } = useProducts({ search });
+  const {
+    data: productsResponse,
+    isLoading,
+    isError: productsError,
+    refetch,
+  } = useAdminProducts();
+  const products = useMemo(() => productsResponse?.data ?? [], [productsResponse]);
   const deleteProductMutation = useDeleteProductById();
   const queryClient = useQueryClient();
 
   const filteredProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return products?.filter((product) => {
+    return products.filter((product) => {
       const matchesSearch =
         !query ||
         product.productName.toLowerCase().includes(query) ||
@@ -61,15 +68,15 @@ export default function ProductsPage() {
     });
   }, [products, search, selectedcategory]);
 
-  const totalProducts = products?.length;
+  const totalProducts = products.length;
 
-  const inStock = products?.filter((product) => product.stock > 10).length;
+  const inStock = products.filter((product) => product.stock > 10).length;
 
-  const lowStock = products?.filter(
+  const lowStock = products.filter(
     (product) => product.stock > 0 && product.stock <= 10
   ).length;
 
-  const outOfStock = products?.filter(
+  const outOfStock = products.filter(
     (product) => product.stock === 0
   ).length;
 
@@ -98,7 +105,7 @@ export default function ProductsPage() {
   };
 
   if(isLoading) return <LoadingSpinner/>
-  if(isError || categoriesError) {
+  if(productsError || categoriesError) {
     return (
       <div className="py-16 text-center text-red-600">
         <p>Unable to load products or categories.</p>
@@ -107,7 +114,7 @@ export default function ProductsPage() {
           onClick={() => {
             void refetch();
             void queryClient.invalidateQueries({ queryKey: categoryKey.all });
-            void queryClient.invalidateQueries({ queryKey: productKey.all });
+            void queryClient.invalidateQueries({ queryKey: adminKey.products() });
           }}
           className="mt-4"
         >
@@ -249,9 +256,11 @@ export default function ProductsPage() {
                         {/* Product */}
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
-                            <img
+                            <Image
                               src={product.imageUrl}
                               alt={product.productName}
+                              width={48}
+                              height={48}
                               className="h-12 w-12 rounded-md border border-slate-300 object-cover dark:border-slate-700"
                             />
 
@@ -302,9 +311,7 @@ export default function ProductsPage() {
                               variant="ghost"
                               size="icon"
                             >
-                              <Link
-                                href={`/admin/products/${product.id}/edit`}
-                              >
+                              <Link href={`/admin/products/${product.id}`}>
                                 <Pencil className="h-4 w-4" />
                               </Link>
                             </Button>
@@ -337,9 +344,11 @@ export default function ProductsPage() {
                   className="p-4"
                 >
                   <div className="flex gap-3">
-                    <img
+                    <Image
                       src={product.imageUrl}
                       alt={product.productName}
+                      width={64}
+                      height={64}
                       className="h-16 w-16 shrink-0 rounded-md border border-slate-300 object-cover dark:border-slate-700"
                     />
 
@@ -371,9 +380,7 @@ export default function ProductsPage() {
                             </DropdownMenuItem>
 
                             <DropdownMenuItem >
-                              <Link
-                                href={`/admin/products/${product.id}/edit`}
-                              >
+                              <Link href={`/admin/products/${product.id}`}>
                                 <Pencil className="mr-2 h-4 w-4" />
                                 Edit
                               </Link>

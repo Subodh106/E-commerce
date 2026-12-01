@@ -1,4 +1,3 @@
-import type { ApiResponse } from "./api.types";
 import type { ProductType } from "./product.types";
 
 export type CategorySummaryType = {
@@ -15,5 +14,3 @@ export type CategoryType = {
 export type CreateCategoryInput = {
     category: string;
 };
-
-export type CategoryListApiResponse = ApiResponse<CategoryType[]>;

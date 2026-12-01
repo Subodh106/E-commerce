@@ -1,13 +1,15 @@
-export type { CategoryType, CategorySummaryType } from "./category.type";
-export type { ProductType } from "./product.types";
+import type { ApiResponse } from "./api.types";
+import type { ProductType } from "./product.types";
 
-export type FeaturedProductType = {
+export type HomeCategoryType = {
     id: number;
-    name: string;
-    image: string;
-    rating: number;
-    price: number;
-    reviews: number;
-    description?: string;
-    stock?: number;
+    category: string;
+    productCount: number;
 };
+
+export type HomeDataType = {
+    featuredProducts: ProductType[];
+    categories: HomeCategoryType[];
+};
+
+export type HomeApiResponse = ApiResponse<HomeDataType>;

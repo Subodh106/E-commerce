@@ -1,37 +1,21 @@
-"use server"
-import { NextRequest, NextResponse } from "next/server";
-export function proxy(request : NextRequest){
-    const {pathname} = request.nextUrl;
-    const isAuthed = request.cookies.get("token")?.value;
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
-    const protectedRoute = ["/home","/products/","/cart","/admin/**","/about"]
+const publicPaths = new Set(["/login", "/signup", "/admin/login"]);
 
-    console.log(isAuthed);
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
 
-    const isProtectedRoutes = protectedRoute.some((route:string)=>pathname.startsWith(route))
-  
-    if(isProtectedRoutes && isAuthed==undefined){
-        const loginUrl = request.nextUrl.clone();
-        loginUrl.pathname = "/login";
-        loginUrl.searchParams.set("next" , pathname);
-        return NextResponse.redirect(loginUrl)
-    }
-
-    if(pathname.startsWith("/login") && isAuthed!=null){
-        const homeUrl = request.nextUrl.clone();
-        homeUrl.pathname = "/home";
-        return NextResponse.redirect(homeUrl);
-    }
-
+  if (publicPaths.has(pathname) || request.cookies.get("token")?.value) {
     return NextResponse.next();
+  }
 
+  const loginUrl = request.nextUrl.clone();
+  loginUrl.pathname = pathname.startsWith("/admin") ? "/admin/login" : "/login";
+  loginUrl.searchParams.set("next", pathname);
+  return NextResponse.redirect(loginUrl);
 }
-export const config={
-    matcher:["/home/:path*",
-        "/log-in/:path*",
-        "/products/:path*",
-        "/cart/:path",
-        "/admin/:path",
-        "/about/:path"
-    ],
-}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api|.*\\.).*)"],
+};

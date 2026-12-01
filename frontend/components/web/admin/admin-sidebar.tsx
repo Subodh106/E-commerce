@@ -6,9 +6,9 @@ import {
   ShoppingCart,
   Users,
   Tags,
-  Settings,
-  LogOut,
+  ArrowLeft,
   ShoppingBag,
+  UserPlus,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -38,6 +38,11 @@ const navigation = [
     name: "Categories",
     href: "/admin/categories",
     icon: Tags,
+  },
+  {
+    name: "Register admin",
+    href: "/admin/register",
+    icon: UserPlus,
   },
 ];
 
@@ -90,7 +95,7 @@ export default function AdminSidebar() {
           href="/home"
           className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-black/60 hover:bg-black/5 hover:text-black"
         >
-          <LogOut className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" />
           Back to Store
         </Link>
       </div>

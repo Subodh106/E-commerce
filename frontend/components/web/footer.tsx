@@ -3,37 +3,21 @@ import {
   ShoppingBag,
 } from "lucide-react"
 
-const footerLinks = {
-  Shop: [
-    { name: "All Products", href: "/products" },
-    { name: "Categories", href: "/categories" },
-    { name: "Featured Products", href: "/products?featured=true" },
-  ],
-
-  Account: [
-    { name: "My Account", href: "/profile" },
-    { name: "My Orders", href: "/orders" },
-    { name: "Wishlist", href: "/wishlist" },
-    { name: "Cart", href: "/cart" },
-  ],
-
-  Support: [
-    { name: "Contact Us", href: "/contact" },
-    { name: "Shipping & Returns", href: "/shipping" },
-    { name: "Privacy Policy", href: "/privacy" },
-    { name: "Terms & Conditions", href: "/terms" },
-  ],
-}
+const footerLinks = [
+  { name: "Home", href: "/home" },
+  { name: "All Products", href: "/products" },
+  { name: "Cart", href: "/cart" },
+]
 
 export function Footer() {
   return (
     <footer className="border-t dark:bg-slate-950">
       <div className="container mx-auto px-4 py-12 md:px-6">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-10 md:grid-cols-[2fr_1fr]">
           {/* Brand */}
           <div className="lg:col-span-2">
             <Link
-              href="/"
+              href="/home"
               className="flex items-center gap-2 text-xl font-bold"
             >
               <ShoppingBag className="size-5" />
@@ -47,26 +31,21 @@ export function Footer() {
           </div>
 
           {/* Links */}
-          {Object.entries(footerLinks).map(([title, links]) => (
-            <div key={title}>
-              <h3 className="text-sm font-semibold">
-                {title}
-              </h3>
-
-              <ul className="mt-4 space-y-3">
-                {links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {link.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div>
+            <h3 className="text-sm font-semibold">Shop</h3>
+            <ul className="mt-4 space-y-3">
+              {footerLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Bottom */}
@@ -75,15 +54,6 @@ export function Footer() {
             © {new Date().getFullYear()} ShopHub. All rights reserved.
           </p>
 
-          <div className="flex gap-4">
-            <Link href="/privacy">
-              Privacy
-            </Link>
-
-            <Link href="/terms">
-              Terms
-            </Link>
-          </div>
         </div>
       </div>
     </footer>

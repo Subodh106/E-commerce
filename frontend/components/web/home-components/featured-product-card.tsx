@@ -1,83 +1,60 @@
-import Link from 'next/link'
-import Image from 'next/image'
-import { Button } from '@/components/ui/button'
-import { Heart } from 'lucide-react'
-import { Star , ShoppingCart, } from 'lucide-react'
-import type { FeaturedProductType } from '@/Types/home.types'
+"use client";
 
+import Image from "next/image";
+import Link from "next/link";
+import { ShoppingCart } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useCreateCart } from "@/hooks/query-hooks/cart/use-create- cart";
+import type { ProductType } from "@/Types/product.types";
 
-
-
-const FeaturedProductCard = ({id , name  , image ,rating ,price , reviews}:FeaturedProductType) => {
+const FeaturedProductCard = ({ product }: { product: ProductType }) => {
+  const { mutate: addToCart, isPending } = useCreateCart();
   return (
-    <article className="group overflow-hidden rounded-xl border bg-card dark:bg-slate-950"
-            >
-              {/* Product Image */}
-              <div className="relative aspect-square overflow-hidden bg-muted dark:bg-slate-950">
-                <Link href={`/products/${id}`}>
-                  <Image
-                    src={image}
-                    alt={name}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    sizes="(max-width: 768px) 50vw, 25vw"
-                  />
-                </Link>
+    <article className="group overflow-hidden rounded-xl border bg-card dark:bg-slate-950">
+      <div className="relative aspect-square overflow-hidden bg-muted dark:bg-slate-950">
+        <Link href={`/products/${product.id}`}>
+          <Image
+            src={product.imageUrl}
+            alt={product.productName}
+            fill
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            sizes="(max-width: 768px) 50vw, 25vw"
+          />
+        </Link>
 
-                {/* Wishlist */}
-                <Button
-                  size="icon"
-                  variant="secondary"
-                  className="absolute right-3 top-3 size-8 rounded-full"
-                >
-                  <Heart className="size-4" />
-                  <span className="sr-only">
-                    Add {name} to wishlist
-                  </span>
-                </Button>
-              </div>
+      </div>
 
-              {/* Product Information */}
-              <div className="space-y-3 p-4">
-                <Link href={`/products/${id}`}>
-                  <h3 className="line-clamp-1 font-semibold transition-colors hover:text-primary">
-                    {name}
-                  </h3>
-                </Link>
+      <div className="space-y-3 p-4">
+        <Link href={`/products/${product.id}`}>
+          <h3 className="line-clamp-1 font-semibold transition-colors hover:text-primary">
+            {product.productName}
+          </h3>
+        </Link>
 
-                {/* Rating */}
-                <div className="flex items-center gap-1 text-xs">
-                  <Star className="size-3 fill-yellow-400 text-yellow-400" />
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm font-bold sm:text-base">
+            ${product.price.toFixed(2)}
+          </span>
 
-                  <span className="font-medium">
-                    {rating}
-                  </span>
+          <Button
+            size="icon"
+            variant="outline"
+            className="size-8"
+            disabled={product.stock <= 0 || isPending}
+            onClick={() => addToCart({ productId: product.id, quantity: 1 })}
+            aria-label={`Add ${product.productName} to cart`}
+          >
+            <ShoppingCart className="size-4" />
+            <span className="sr-only">
+              {product.stock <= 0
+                ? `${product.productName} is out of stock`
+                : `Add ${product.productName} to cart`}
+            </span>
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+};
 
-                  <span className="text-muted-foreground">
-                    ({reviews})
-                  </span>
-                </div>
-
-                {/* Price and Cart */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold sm:text-base">
-                    ${price.toFixed(2)}
-                  </span>
-
-                  <Button
-                    size="icon"
-                    variant="outline"
-                    className="size-8"
-                  >
-                    <ShoppingCart className="size-4" />
-                    <span className="sr-only">
-                      Add {name} to cart
-                    </span>
-                  </Button>
-                </div>
-              </div>
-            </article>
-          )
-        }
-
-export default FeaturedProductCard
+export default FeaturedProductCard;

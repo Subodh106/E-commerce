@@ -1,5 +1,8 @@
 import { productApi } from "@/feature/product/product.api";
 import { productKey } from "@/query-keys/product.key";
+import { adminKey } from "@/query-keys/admin.key";
+import { categoryKey } from "@/query-keys/categories.key";
+import { homeKey } from "@/query-keys/home.key";
 import type { ProductApiResponse } from "@/Types/product.types";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -13,7 +16,11 @@ export function useCreateProduct(){
              queryClient.invalidateQueries({
                 queryKey:productKey.lists(),
             });
-            toast.success(response.message);
+             void queryClient.invalidateQueries({ queryKey: adminKey.products() });
+             void queryClient.invalidateQueries({ queryKey: adminKey.dashboard() });
+             void queryClient.invalidateQueries({ queryKey: categoryKey.all });
+             void queryClient.invalidateQueries({ queryKey: homeKey.all });
+             toast.success(response.message);
         },
         onError:(error:Error)=>{
             toast.error(getBackendErrorMessage(error, "Failed to create product."));

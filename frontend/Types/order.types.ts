@@ -13,6 +13,7 @@ export type PlaceOrderInput = {
     cartItemId: number[];
     billingAddress: AddressType;
     shippingAddress: AddressType;
+    sameBillingAsShipping: boolean;
 };
 
 export type OrderStatus =

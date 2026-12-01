@@ -1,58 +1,29 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import LeftSection from '@/components/web/product-details-components/left-section';
-import Rightsection from '@/components/web/product-details-components/right-section';
-import { useRouter } from 'next/navigation';
-import { useParams } from 'next/navigation';
-import LoadingSpinner from '@/components/web/loading-spinner';
-import { useProductById } from '@/hooks/query-hooks/product/use-product-by-id';
-import { useCreateCart } from '@/hooks/query-hooks/cart/use-create- cart';
-import Link from 'next/link';
+import Image from "next/image";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { Minus, Plus, ShoppingCart } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import LoadingSpinner from "@/components/web/loading-spinner";
+import { useCreateCart } from "@/hooks/query-hooks/cart/use-create- cart";
+import { useProductById } from "@/hooks/query-hooks/product/use-product-by-id";
 
-const images = [
-  'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=60',
-  'https://images.unsplash.com/photo-1484704849700-f032a568e944?w=800&auto=format&fit=crop&q=60',
-  'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=800&auto=format&fit=crop&q=60',
-  'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=800&auto=format&fit=crop&q=60',
-];
-
-const colors = [
-  { name: 'Black', class: 'bg-black' },
-  { name: 'White', class: 'bg-white border border-gray-300' },
-  { name: 'Blue', class: 'bg-blue-600' },
-];
-
-export type productDataType = {
-  id:number;
-  productName :string;
-  description : string
-  image : string;
-  price : number;
-  stock : number;
-
-}
-
-export default function ProductDetails() {
-  const [selectedImage, setSelectedImage] = useState<number>(0);
-  const [selectedColor, setSelectedColor] = useState<string>('Black');
-  const [quantity, setQuantity] = useState<number>(1);
-  const [activeTab, setActiveTab] = useState<string>('Description');
+export default function ProductDetailsPage() {
   const params = useParams<{ productId: string }>();
-  const productId:number =Number(params.productId);
+  const productId = Number(params.productId);
   const router = useRouter();
-  const { data: productData, isLoading, isError } = useProductById(productId);
-  const { mutate: addCartItem, isPending: isAddingToCart } = useCreateCart();
+  const [quantity, setQuantity] = useState(1);
+  const productQuery = useProductById(productId);
+  const addToCart = useCreateCart();
+  const product = productQuery.data;
 
-  const addToCart = () => {
-    addCartItem(
-      { productId, quantity },
-      { onSuccess: () => router.push('/cart') },
-    );
-  };
+  if (productQuery.isPending) {
+    return <LoadingSpinner />;
+  }
 
-  if(isLoading || isAddingToCart) return <LoadingSpinner/>
-  if (isError || !productData) {
+  if (productQuery.isError || !product) {
     return (
       <div className="mx-auto max-w-xl py-20 text-center">
         <p className="mb-4 text-slate-600">Unable to load this product.</p>
@@ -62,34 +33,77 @@ export default function ProductDetails() {
       </div>
     );
   }
-  return (
-    <div className="max-w-7xl mx-auto px-4 py-8 bg-white dark:bg-slate-950 text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* Left Section: Image Gallery & Tabs */}
-      <LeftSection 
-        productData = {productData}
-        images={images}
-        selectedImage={selectedImage}
-        setSelectedImage={setSelectedImage}
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        />
 
-        {/* Right Section: Product Information & Purchase Controls */}
-       
-       
-        <Rightsection  
-        productData = {productData}
-        colors={colors}
-        selectedColor={selectedColor}
-        setSelectedColor={setSelectedColor}
-        quantity={quantity}
-        setQuantity={setQuantity}
-        addToCart={addToCart}
+  return (
+    <main className="mx-auto grid max-w-7xl gap-10 px-4 py-8 text-zinc-900 dark:text-zinc-100 md:grid-cols-2 md:px-6">
+      <div className="relative aspect-square overflow-hidden rounded-2xl border bg-muted">
+        <Image
+          src={product.imageUrl}
+          alt={product.productName}
+          fill
+          priority
+          sizes="(max-width: 768px) 100vw, 50vw"
+          className="object-cover"
         />
-       
       </div>
-    </div>
+
+      <section className="flex flex-col gap-6">
+        <div>
+          {product.category && (
+            <p className="mb-2 text-sm text-muted-foreground">
+              {product.category.name}
+            </p>
+          )}
+          <h1 className="text-3xl font-bold tracking-tight">{product.productName}</h1>
+          <p className="mt-4 text-2xl font-semibold">${product.price.toFixed(2)}</p>
+        </div>
+
+        <p className="leading-7 text-muted-foreground">{product.description}</p>
+        <p className="text-sm text-muted-foreground">
+          {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
+        </p>
+
+        <div className="flex items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label="Decrease quantity"
+            disabled={quantity <= 1}
+            onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+          >
+            <Minus />
+          </Button>
+          <span aria-live="polite" className="min-w-8 text-center font-medium">
+            {quantity}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label="Increase quantity"
+            disabled={quantity >= product.stock}
+            onClick={() => setQuantity((current) => Math.min(product.stock, current + 1))}
+          >
+            <Plus />
+          </Button>
+        </div>
+
+        <Button
+          type="button"
+          className="w-full sm:w-fit"
+          disabled={product.stock <= 0 || addToCart.isPending}
+          onClick={() =>
+            addToCart.mutate(
+              { productId, quantity },
+              { onSuccess: () => router.push("/cart") },
+            )
+          }
+        >
+          <ShoppingCart />
+          {addToCart.isPending ? "Adding to cart..." : "Add to cart"}
+        </Button>
+      </section>
+    </main>
   );
 }

@@ -1,11 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import {
-  ChevronDown,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import BreadCrumb from "@/components/web/product-components/bread-crumb";
 import ProductCard from "@/components/web/product-components/product-card";
 import DesktopSideBar from "@/components/web/product-components/desktop-sidebar";
@@ -13,60 +10,52 @@ import Pagination from "@/components/web/product-components/pagination";
 import SearchItem from "@/components/web/product-components/search";
 import FilterContent from "@/components/web/product-components/filter-content";
 import { useProducts } from "@/hooks/query-hooks/product/use-product";
-
-
-const categories = [
-  "All Categories",
-  "Electronics",
-  "Clothing",
-  "Shoes",
-  "Bags",
-  "Accessories",
-  "Home & Living",
-];
+import { useCategories } from "@/hooks/query-hooks/category/use-categories";
 
 export default function ShopPage() {
-  const [selectedCategory, setSelectedCategory] = useState("All Categories");
-  const [sort, setSort] = useState("Newest");
-  const [wishlist, setWishlist] = useState<number[]>([]);
+  return (
+    <Suspense fallback={<div className="p-8 text-center">Loading products...</div>}>
+      <ShopContent />
+    </Suspense>
+  );
+}
+
+function ShopContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const selectedCategory = searchParams.get("category") ?? "All Categories";
+  const [sort, setSort] = useState("price-asc");
   const [mobileFilter, setMobileFilter] = useState(false);
   const[page,setPage] = useState<number>(0);
-  const[direction , setDirection]=useState<string>("asc");
-  const[sortBy , setSortBy] = useState<string>("price");
   const[search ,setSearch] = useState<string>("");
   const[price , setPrice] = useState<number>(500);
+  const setSelectedCategory = (category: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (category === "All Categories") {
+      params.delete("category");
+    } else {
+      params.set("category", category);
+    }
+    setPage(0);
+    const query = params.toString();
+    router.replace(query ? `/products?${query}` : "/products", { scroll: false });
+  };
+  const clearFilters = () => {
+    setSelectedCategory("All Categories");
+    setPrice(500);
+    setSearch("");
+    setSort("price-asc");
+  };
+  const { data: categoryData = [] } = useCategories();
+  const categories = ["All Categories", ...categoryData.map((category) => category.category)];
   const { data: products = [], isLoading, isError } = useProducts({
     search,
     selectedCategory: selectedCategory === "All Categories" ? undefined : selectedCategory,
     price,
     page,
-    direction,
-    sortBy,
+    direction: sort === "price-asc" ? "asc" : "desc",
+    sortBy: "price",
   });
-
-  const sortedProducts = [...products].sort((a, b) => {
-    if (sort === "Price: Low to High") {
-      return a.price - b.price;
-    }
-
-    if (sort === "Price: High to Low") {
-      return b.price - a.price;
-    }
-
-    if (sort === "Rating") {
-      return (b.rating ?? 0) - (a.rating ?? 0);
-    }
-
-    return b.id - a.id;
-  });
-
-  const toggleWishlist = (id: number) => {
-    setWishlist((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id]
-    );
-  };
 
  return (
     <main className="min-h-screen bg-white text-slate-900 dark:bg-slate-950  dark:text-zinc-100 transition-colors duration-200">
@@ -80,6 +69,7 @@ export default function ShopPage() {
                 setSelectedCategory={setSelectedCategory}
                 price = {price}
                 setPrice = {setPrice}
+                onClearFilters={clearFilters}
                 />
 
         {/* Mobile Filter */}
@@ -103,6 +93,7 @@ export default function ShopPage() {
                 setSelectedCategory={setSelectedCategory}
                 price = {price}
                 setPrice ={setPrice}
+                onClearFilters={clearFilters}
               />
             </div>
           </div>
@@ -115,7 +106,7 @@ export default function ShopPage() {
             <div>
               <h1 className="text-2xl font-bold">All Products</h1>
               <p className="mt-1 text-sm text-slate-500">
-                Showing 1-{sortedProducts.length} of 120 products
+                Showing {products.length} {products.length === 1 ? "product" : "products"}
               </p>
             </div>
 
@@ -134,8 +125,8 @@ export default function ShopPage() {
                   onChange={(e) => setSort(e.target.value)}
                   className="appearance-none rounded-lg border border-slate-300 py-2 pl-4 pr-10 text-sm  cursor-pointer"
                 >
-                  <option className="dark:bg-slate-950 dark:text-slate-300 text-slate-900" value="asc"  onClick={()=>setSortBy("price")} >Price: Low to High</option>
-                  <option className="dark:bg-slate-950 dark:text-slate-300 text-slate-900" value="des"  onClick={()=>setSortBy("price")}>Price: High to Low</option>
+                  <option className="dark:bg-slate-950 dark:text-slate-300 text-slate-900" value="price-asc">Price: Low to High</option>
+                  <option className="dark:bg-slate-950 dark:text-slate-300 text-slate-900" value="price-desc">Price: High to Low</option>
                 </select>
 
                 <ChevronDown
@@ -156,14 +147,12 @@ export default function ShopPage() {
             <div className="flex min-h-80 items-center justify-center text-red-600">
               Unable to load products. Please try again.
             </div>
-          ) : sortedProducts.length > 0 ? (
+          ) : products.length > 0 ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {sortedProducts.map((product) => (
+              {products.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
-                  liked={wishlist.includes(product.id)}
-                  onWishlist={() => toggleWishlist(product.id)}
                 />
               ))}
             </div>

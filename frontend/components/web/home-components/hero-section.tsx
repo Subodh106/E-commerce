@@ -33,7 +33,7 @@ export function HeroSection() {
             </Button>
 
             <Button size="lg" variant="outline" >
-              <Link href="/categories">
+              <Link href="/products">
                 Explore Categories
               </Link>
             </Button>

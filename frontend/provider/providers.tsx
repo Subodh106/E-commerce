@@ -1,9 +1,7 @@
 import React from 'react'
-import UserProvider from './user-provider'
 import { ThemeProvider } from './theme-provider'
-import { CategoryProvider } from './category-provider'
-import ProductProvider from './product-provider'
 import QueryProvider from './query-provider'
+import { RouteGuard } from '@/components/web/auth/route-guard'
 
 export default function Providers({children}:{children:React.ReactNode}) {
   return (
@@ -12,13 +10,9 @@ export default function Providers({children}:{children:React.ReactNode}) {
         attribute="class"
         defaultTheme="system"
         enableSystem>
-    <UserProvider>
-      <ProductProvider>
-    <CategoryProvider>
+      <RouteGuard>
         {children}
-    </CategoryProvider>
-    </ProductProvider>
-    </UserProvider>
+      </RouteGuard>
     </ThemeProvider>
     </QueryProvider>
   )

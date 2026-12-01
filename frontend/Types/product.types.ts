@@ -10,8 +10,6 @@ export type SearchProductParams = {
     sortBy?: string;
 };
 
-export type searchProductType = SearchProductParams;
-
 export type ProductType = {
     id: number;
     productName: string;
@@ -20,16 +18,6 @@ export type ProductType = {
     stock: number;
     category?: CategorySummaryType;
     imageUrl: string;
-    publicId?: string;
-    createdBy?: {
-        id: number;
-        username: string;
-        role: "USER" | "ADMIN";
-    };
-    createdAt?: string;
-    updatedAt?: string;
-    rating?: number;
-    reviews?: number;
 };
 
 export type CreateProductInput = {
@@ -41,7 +29,6 @@ export type CreateProductInput = {
     image: File;
 };
 
-export type createProductType = CreateProductInput;
+export type UpdateProductInput = Omit<CreateProductInput, "image">;
 
 export type ProductApiResponse = ApiResponse<ProductType>;
-export type productResponseType = ProductApiResponse;

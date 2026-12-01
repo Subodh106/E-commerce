@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import Link from "next/link";
 
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import CreateProductCard from "@/components/web/admin/create-product-card";
 import { useCreateProduct } from "@/hooks/query-hooks/product/use-create-product";
+import { toast } from "sonner";
 
 export interface ProductImage {
   file: File;
@@ -18,6 +20,15 @@ export default function CreateProductPage() {
   const [image, setImages] = useState<ProductImage>();
   const {mutate:createProduct , isPending} = useCreateProduct();
 
+  useEffect(() => {
+    const preview = image?.preview;
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [image]);
+
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files || files.length === 0) return;
@@ -27,7 +38,6 @@ export default function CreateProductPage() {
         preview:URL.createObjectURL(files[0])
     }
 
-    files[0]
     setImages(newImage);
 
     event.target.value = "";
@@ -38,38 +48,23 @@ export default function CreateProductPage() {
   };
 
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (image?.file==null) {
-      alert("Please upload at least one image.");
+    if (!image) {
+      toast.error("Please upload a product image.");
       return;
     }
-        const formData = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    formData.append("image", image.file);
 
-      formData.append("image",image.file);
-
-
-    createProduct(formData);
-    // try {
-    //   const formData = new FormData(event.currentTarget);
-
-    //   formData.append("image",image.file);
-
-    //   const res = await createProduct(formData);
-    //   if(res.status===200){
-    //     setImages(undefined);
-    //     event.currentTarget.reset();
-    //     toast.success(res?.data?.message);
-    //     window.location.reload();
-    //   }
-    //   console.log("Product created successfully:", res);
-    // } catch (error: any) {
-    //   console.log("Create product failed:", error?.response?.data?.message || error?.message);
-    //   toast.error(error?.response?.data?.message)
-    // } finally {
-    //   setIsSubmitting(false);
-    // }
+    createProduct(formData, {
+      onSuccess: () => {
+        setImages(undefined);
+        form.reset();
+      },
+    });
   };
 
   return (
@@ -95,7 +90,7 @@ export default function CreateProductPage() {
               <CardHeader>
                 <CardTitle>Product Images</CardTitle>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
-                  Upload one or more product images
+                  Upload one product image
                 </p>
               </CardHeader>
 
@@ -114,14 +109,13 @@ export default function CreateProductPage() {
                     PNG, JPG or WEBP
                   </p>
                   <p className="mt-1 text-xs text-slate-500">
-                    Multiple images supported
+                    One image per product
                   </p>
 
                   <input
                     id="images"
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
-                    multiple
                     className="hidden"
                     onChange={handleImageChange}
                   />
@@ -133,9 +127,12 @@ export default function CreateProductPage() {
                       <div
                         className="group relative aspect-square overflow-hidden rounded-lg border border-slate-300 bg-slate-200 dark:border-slate-700 dark:bg-slate-900"
                       >
-                        <img
+                        <Image
                           src={image.preview}
                           alt={`Product preview`}
+                          width={400}
+                          height={400}
+                          unoptimized
                           className="h-full w-full object-cover"
                         />
 

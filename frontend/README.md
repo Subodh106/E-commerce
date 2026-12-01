@@ -20,6 +20,28 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Home data
+
+The home page loads featured products and category counts from the public
+`GET /api/v1/home` backend endpoint through TanStack Query. The response includes
+the eight most recently created products and all categories with their product
+counts.
+
+## Authentication and admin setup
+
+Only `/login`, `/signup`, and `/admin/login` are public frontend pages. Other
+pages require a valid session, and every `/admin` page requires an `ADMIN`
+account. Regular signup always creates a `USER`. An authenticated admin can
+create additional admins at `/admin/register`; provision the first admin through
+a trusted database/bootstrap process before using that page.
+
+The backend reads database, Cloudinary, and JWT credentials from environment
+variables: `DATABASE_PASSWORD`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`,
+`CLOUDINARY_API_SECRET`, and `APP_JWT_SECRET` (at least 32 bytes). Set
+`APP_AUTH_COOKIE_SECURE=true` when serving over HTTPS. Configure
+`DATABASE_URL`, `DATABASE_USERNAME`, and `APP_CORS_ALLOWED_ORIGIN` for the
+deployment environment as needed.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -5,8 +5,6 @@ export type LoginUser = {
     password: string;
 };
 
-export type logInUser = LoginUser;
-
 export type SignUpUser = {
     email: string;
     username: string;

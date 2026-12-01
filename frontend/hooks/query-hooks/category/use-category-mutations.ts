@@ -1,6 +1,7 @@
 import { categoryApi } from "@/feature/category/category.api";
 import { getBackendErrorMessage } from "@/lib/api-errors";
 import { categoryKey } from "@/query-keys/categories.key";
+import { homeKey } from "@/query-keys/home.key";
 import type { ApiResponse } from "@/Types/api.types";
 import type { CategoryType, CreateCategoryInput } from "@/Types/category.type";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -13,6 +14,7 @@ export function useCreateCategory() {
         mutationFn: categoryApi.create,
         onSuccess: (response) => {
             void queryClient.invalidateQueries({ queryKey: categoryKey.all });
+            void queryClient.invalidateQueries({ queryKey: homeKey.all });
             toast.success(response.message);
         },
         onError: (error) => toast.error(getBackendErrorMessage(error, "Unable to create category.")),
@@ -26,6 +28,7 @@ export function useDeleteCategory() {
         mutationFn: categoryApi.delete,
         onSuccess: (response) => {
             void queryClient.invalidateQueries({ queryKey: categoryKey.all });
+            void queryClient.invalidateQueries({ queryKey: homeKey.all });
             toast.success(response.message);
         },
         onError: (error) => toast.error(getBackendErrorMessage(error, "Unable to delete category.")),

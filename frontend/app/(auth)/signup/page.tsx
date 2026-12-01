@@ -1,42 +1,42 @@
-"use client"
-import { Button } from '@/components/ui/button'
-import { CardHeader,Card, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card'
-import { FieldContent, FieldGroup, Field,FieldError } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { SignUpUserSchema } from '@/Schema/SignUpUserSchema'
-import { z } from 'zod'
-import { zodResolver } from '@hookform/resolvers/zod'
-import Link from 'next/link'
-import {
-  useForm,
-  type SubmitHandler,
-  } from 'react-hook-form'
-import { useRouter } from 'next/navigation'
-import { toast } from 'sonner'
-import { registerUser } from '@/services/authService'
-import { getBackendErrorMessage, getBackendValidationErrors } from '@/lib/api-errors'
+"use client";
 
-const SignUpPage = () => {
-  const { handleSubmit, register ,setError , formState:{errors} ,reset} = useForm<z.infer<typeof SignUpUserSchema>>({
-    resolver: zodResolver(SignUpUserSchema),
-    defaultValues:{
-      email:"",
-      username:"",
-      password:""
-    }
-  })
+import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { z } from "zod";
+import { SignUpUserSchema } from "@/Schema/SignUpUserSchema";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldContent, FieldError, FieldGroup } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useRegister } from "@/hooks/query-hooks/auth/use-auth-mutations";
+import { getBackendErrorMessage, getBackendValidationErrors } from "@/lib/api-errors";
+import { toast } from "sonner";
 
+type SignUpValues = z.infer<typeof SignUpUserSchema>;
+
+export default function SignUpPage() {
   const router = useRouter();
+  const registerUser = useRegister();
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<SignUpValues>({
+    resolver: zodResolver(SignUpUserSchema),
+    defaultValues: { email: "", username: "", password: "" },
+  });
 
-  const handleSignUpUser:SubmitHandler<z.infer<typeof SignUpUserSchema>> = async(data)=>{
-      try{
-        const res = await registerUser(data);
-        console.log(res);
-        reset();
-        router.push("/home")
-    }catch(error:unknown){
-      const message = getBackendErrorMessage(error, "Sign up failed");
+  const onSubmit: SubmitHandler<SignUpValues> = async (credentials) => {
+    try {
+      const response = await registerUser.mutateAsync(credentials);
+      toast.success(response.message);
+      router.replace("/home");
+    } catch (error: unknown) {
+      const message = getBackendErrorMessage(error, "Sign up failed. Please try again.");
       const validationErrors = getBackendValidationErrors(error);
       if (validationErrors?.email) {
         setError("email", { type: "server", message: validationErrors.email });
@@ -47,78 +47,56 @@ const SignUpPage = () => {
       if (validationErrors?.password) {
         setError("password", { type: "server", message: validationErrors.password });
       }
-      setError("root",{ type:"server",message})
-      toast.error(message)
+      setError("root", { type: "server", message });
+      toast.error(message);
     }
-  }
+  };
+
   return (
     <Card className="dark:bg-slate-950">
       <CardHeader>
-          <CardTitle>Create your account</CardTitle>
-          <CardDescription>
-            Create your account with your email
-          </CardDescription>
+        <CardTitle>Create your account</CardTitle>
+        <CardDescription>Register with your email address.</CardDescription>
       </CardHeader>
-      <CardContent >
-        <form onSubmit={handleSubmit(handleSignUpUser)}>
+      <CardContent>
+        <form onSubmit={handleSubmit(onSubmit)}>
           <FieldGroup>
             <Field>
               <FieldContent>
-                <Label htmlFor='email'>Email</Label>
-                <Input
-                  id='email'
-                  type='email'
-                  placeholder='example@gmail.com'
-                  required
-                  {...register('email')}
-                />
+                <Label htmlFor="signup-email">Email</Label>
+                <Input id="signup-email" type="email" autoComplete="email" required {...register("email")} />
               </FieldContent>
               {errors.email && <FieldError>{errors.email.message}</FieldError>}
             </Field>
             <Field>
               <FieldContent>
-                <Label htmlFor='username'>Username</Label>
-                <Input
-                  id='username'
-                  type='username'
-                  placeholder='example'
-                  required
-                  {...register('username')}
-                />
+                <Label htmlFor="signup-username">Username</Label>
+                <Input id="signup-username" autoComplete="username" required {...register("username")} />
               </FieldContent>
               {errors.username && <FieldError>{errors.username.message}</FieldError>}
             </Field>
             <Field>
               <FieldContent>
-                <Label htmlFor='passwrod'>Password</Label>
-                <Input
-                  id='password'
-                  type='password'
-                  placeholder='******'
-                  required
-                  {...register('password')}
-                />
+                <Label htmlFor="signup-password">Password</Label>
+                <Input id="signup-password" type="password" autoComplete="new-password" required {...register("password")} />
               </FieldContent>
               {errors.password && <FieldError>{errors.password.message}</FieldError>}
             </Field>
-            <Field className='text-center'>
-              {errors.root&&<FieldError>{errors.root.message}</FieldError>}
-            </Field>
+            {errors.root && <FieldError>{errors.root.message}</FieldError>}
           </FieldGroup>
-          
-          <div className='flex justify-center items-center '>
-            <Button type='submit' className="flex justify-center px-5 mt-4 cursor-pointer">Sign Up</Button>
+          <div className="mt-5 flex justify-center">
+            <Button type="submit" className="px-5" disabled={registerUser.isPending}>
+              {registerUser.isPending ? "Creating account..." : "Sign up"}
+            </Button>
           </div>
         </form>
       </CardContent>
-      <CardFooter className='flex justify-center items-center flex-col gap-2'>
+      <CardFooter className="flex flex-col items-center justify-center gap-2">
         <CardDescription>Already have an account?</CardDescription>
-        <Link href="login">
-          <Button variant="outline" className="cursor-pointer">Log In</Button>
+        <Link href="/login" className="text-sm font-medium text-primary underline">
+          Log in
         </Link>
       </CardFooter>
     </Card>
-  )
+  );
 }
-
-export default SignUpPage
