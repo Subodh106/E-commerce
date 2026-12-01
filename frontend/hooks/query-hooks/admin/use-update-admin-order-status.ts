@@ -17,7 +17,6 @@ export function useUpdateAdminOrderStatus() {
     },
     onError: () => {
       toast.error("Unable to update order status. Please try again.");
-    },
-    
+    },    
   });
 }
