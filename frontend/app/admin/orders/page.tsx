@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useAdminOrders } from "@/hooks/query-hooks/admin/use-admin-orders";
 import { useUpdateAdminOrderStatus } from "@/hooks/query-hooks/admin/use-update-admin-order-status";
 import type { OrderStatus } from "@/Types/order.types";
@@ -80,7 +81,12 @@ export default function AdminOrdersPage() {
                   className="border-b border-slate-200 last:border-0 dark:border-slate-800"
                 >
                   <td className="px-5 py-4">
-                    <p className="font-medium">#{order.id}</p>
+                    <Link
+                      href={`/admin/orders/${order.id}`}
+                      className="font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                      #{order.id}
+                    </Link>
                     <p className="text-xs text-slate-500">{order.trackingNumber}</p>
                   </td>
                   <td className="px-5 py-4 text-sm">Customer #{order.customerId}</td>

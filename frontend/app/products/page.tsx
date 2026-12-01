@@ -12,6 +12,8 @@ import FilterContent from "@/components/web/product-components/filter-content";
 import { useProducts } from "@/hooks/query-hooks/product/use-product";
 import { useCategories } from "@/hooks/query-hooks/category/use-categories";
 
+const PRODUCT_PAGE_SIZE = 10;
+
 export default function ShopPage() {
   return (
     <Suspense fallback={<div className="p-8 text-center">Loading products...</div>}>
@@ -40,6 +42,14 @@ function ShopContent() {
     const query = params.toString();
     router.replace(query ? `/products?${query}` : "/products", { scroll: false });
   };
+  const setSearchAndResetPage = (value: string) => {
+    setSearch(value);
+    setPage(0);
+  };
+  const setPriceAndResetPage = (value: number) => {
+    setPrice(value);
+    setPage(0);
+  };
   const clearFilters = () => {
     setSelectedCategory("All Categories");
     setPrice(500);
@@ -53,6 +63,7 @@ function ShopContent() {
     selectedCategory: selectedCategory === "All Categories" ? undefined : selectedCategory,
     price,
     page,
+    size: PRODUCT_PAGE_SIZE,
     direction: sort === "price-asc" ? "asc" : "desc",
     sortBy: "price",
   });
@@ -68,7 +79,7 @@ function ShopContent() {
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
                 price = {price}
-                setPrice = {setPrice}
+                setPrice = {setPriceAndResetPage}
                 onClearFilters={clearFilters}
                 />
 
@@ -92,7 +103,7 @@ function ShopContent() {
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
                 price = {price}
-                setPrice ={setPrice}
+                setPrice ={setPriceAndResetPage}
                 onClearFilters={clearFilters}
               />
             </div>
@@ -122,7 +133,10 @@ function ShopContent() {
               <div className="relative">
                 <select
                   value={sort}
-                  onChange={(e) => setSort(e.target.value)}
+                  onChange={(e) => {
+                    setSort(e.target.value);
+                    setPage(0);
+                  }}
                   className="appearance-none rounded-lg border border-slate-300 py-2 pl-4 pr-10 text-sm  cursor-pointer"
                 >
                   <option className="dark:bg-slate-950 dark:text-slate-300 text-slate-900" value="price-asc">Price: Low to High</option>
@@ -138,7 +152,7 @@ function ShopContent() {
           </div>
 
           {/* Search */}
-            <SearchItem search={search} setSearch={setSearch}/>
+            <SearchItem search={search} setSearch={setSearchAndResetPage}/>
 
           {/* Products */}
           {isLoading ? (
@@ -168,7 +182,11 @@ function ShopContent() {
           )}
 
           {/* Pagination */}
-            <Pagination page={page} setPage={setPage}/>
+            <Pagination
+              page={page}
+              setPage={setPage}
+              hasNextPage={products.length === PRODUCT_PAGE_SIZE}
+            />
         </section>
       </div>
     </main>

@@ -6,6 +6,7 @@ export type SearchProductParams = {
     selectedCategory?: string;
     price?: number;
     page?: number;
+    size?: number;
     direction?: string;
     sortBy?: string;
 };
